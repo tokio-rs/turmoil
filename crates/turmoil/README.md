@@ -5,9 +5,8 @@ simulated network, and a simulated filesystem behind a single `Builder` — star
 here if you want a complete simulation harness. Reach for `turmoil-net` or
 `turmoil-fs` directly if you're assembling your own runtime.
 
-> **Status.** The network layer is being lifted out into
-> [`turmoil-net`](../turmoil-net) and the filesystem layer into [`turmoil-fs`](../turmoil-fs).
-> Expect the shape of this crate's API to change as the lift lands.
+Each host's TCP and UDP sockets run on [`turmoil-net`](../turmoil-net), and
+the simulated filesystem is [`turmoil-fs`](../turmoil-fs).
 
 ```toml
 [dev-dependencies]
