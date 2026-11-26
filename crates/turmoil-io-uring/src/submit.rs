@@ -24,11 +24,14 @@ impl<'a> Submitter<'a> {
         Self { ring }
     }
 
-    /// Push every queued SQE into the in-flight set.
+    /// Push every published SQE into the in-flight set.
+    ///
+    /// Entries a [`crate::squeue::SubmissionQueue`] has pushed but not yet
+    /// published, through `sync()` or by being dropped, are not submitted.
     ///
     /// Returns the number of SQEs accepted (matching the real kernel,
     /// which may submit fewer than queued). The simulation always
-    /// accepts the entire SQ.
+    /// accepts every published entry.
     pub fn submit(&self) -> io::Result<usize> {
         self.ring.with_fs(schedule_pending)
     }

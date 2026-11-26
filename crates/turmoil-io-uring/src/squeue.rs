@@ -140,10 +140,24 @@ unsafe impl Sync for Buffer {}
 
 /// Submission queue handle. Borrows the ring for the duration of its
 /// existence (or, for `submission_shared`, asserts unique writer
-/// access — see [`crate::IoUring::submission_shared`]).
+/// access, see [`crate::IoUring::submission_shared`]).
+///
+/// Like the real crate, the handle keeps its own view of the queue. Pushed
+/// entries stay private to it until it publishes them, through
+/// [`SubmissionQueue::sync`] or when it is dropped, and it learns how many
+/// entries the ring has consumed only in `sync`. The handle is neither
+/// `Send` nor `Sync`, as in the real crate, so staged entries never leave
+/// the thread that pushed them.
 #[cfg(feature = "fs")]
 pub struct SubmissionQueue<'a> {
     ring: &'a RingId,
+    /// Entries pushed through this handle that have not been published
+    /// to the ring yet.
+    staged: Vec<Entry>,
+    /// Entries in the ring's queue as of the last `new` or `sync`.
+    unconsumed: usize,
+    capacity: usize,
+    _not_send: std::marker::PhantomData<*mut ()>,
 }
 
 /// Returned when the SQ is full or its ring is unavailable on the entered host.
@@ -158,33 +172,64 @@ impl std::fmt::Display for PushError {
 
 impl std::error::Error for PushError {}
 
+/// What became of the staged entries when a handle tried to publish them.
+#[cfg(feature = "fs")]
+enum Publish {
+    Done,
+    /// The ring is not reachable on the entered host. The entries stay staged.
+    Unavailable,
+    /// Publishing would put more entries in the ring than its depth. The
+    /// entries are discarded so that dropping the handle does not report
+    /// the same violation twice.
+    Overflow {
+        depth: usize,
+        queued: usize,
+    },
+}
+
 #[cfg(feature = "fs")]
 impl<'a> SubmissionQueue<'a> {
     pub(crate) fn new(ring: &'a RingId) -> Self {
-        Self { ring }
+        let (unconsumed, capacity) = ring
+            .with(|r, _| (r.sq.len(), r.depth as usize))
+            .unwrap_or((0, 0));
+        Self {
+            ring,
+            staged: Vec::new(),
+            unconsumed,
+            capacity,
+            _not_send: std::marker::PhantomData,
+        }
     }
 
     /// Push one SQE into the ring's submission queue.
     ///
+    /// The entry stays private to this handle until [`Self::sync`] runs
+    /// or the handle is dropped.
+    ///
     /// # Safety
     ///
     /// Mirrors the real crate's contract: the caller must be the sole
-    /// writer of the SQ. Nonempty buffers must remain valid until completion
-    /// or cancellation, with exclusive access for a read into the buffer.
+    /// writer of the SQ. The simulation checks only that publishing does
+    /// not take the queue past its depth. Nonempty buffers must remain
+    /// valid until completion or cancellation, with exclusive access for a
+    /// read into the buffer.
     pub unsafe fn push(&mut self, entry: &Entry) -> Result<(), PushError> {
-        let pushed = self.ring.with(|ring, _| {
-            if ring.sq.len() >= ring.depth as usize {
-                return Err(PushError);
-            }
-            ring.sq.push_back(entry.clone());
-            Ok(())
-        });
-        pushed.unwrap_or(Err(PushError))
+        // A ring that is not on the entered host cannot take entries later.
+        if self.is_full() || self.ring.with(|_, _| ()).is_err() {
+            return Err(PushError);
+        }
+        self.staged.push(entry.clone());
+        Ok(())
     }
 
-    /// Number of entries currently queued (not yet submitted).
+    /// Number of entries currently queued (not yet submitted), including
+    /// entries pushed through this handle that are not yet published.
+    ///
+    /// Entries the ring has submitted since the last [`Self::sync`] still
+    /// count, as in the real crate.
     pub fn len(&self) -> usize {
-        self.ring.with(|r, _| r.sq.len()).unwrap_or(0)
+        self.unconsumed + self.staged.len()
     }
 
     /// Whether the SQ has no queued entries.
@@ -194,22 +239,117 @@ impl<'a> SubmissionQueue<'a> {
 
     /// Whether the SQ is at its configured depth.
     pub fn is_full(&self) -> bool {
-        self.ring
-            .with(|r, _| r.sq.len() >= r.depth as usize)
-            .unwrap_or(true)
+        self.len() >= self.capacity
     }
 
     /// Maximum SQ depth.
     pub fn capacity(&self) -> usize {
-        self.ring.with(|r, _| r.depth as usize).unwrap_or(0)
+        self.capacity
     }
 
-    /// No-op in the simulation; mirrors the real crate's interface
-    /// where it synchronizes the userspace tail with the kernel head.
-    pub fn sync(&mut self) {}
+    /// Publish the entries pushed through this handle so the next
+    /// `submit()` sees them, then refresh the count of entries the ring
+    /// still holds. Mirrors the real crate, where this stores the userspace
+    /// tail for the kernel to read and reloads the kernel head.
+    ///
+    /// # Panics
+    ///
+    /// Panics if there are staged entries and the ring's host is not
+    /// entered, or if publishing would take the ring past its depth, which
+    /// happens when more than one handle writes to the SQ.
+    pub fn sync(&mut self) {
+        match self.publish() {
+            Publish::Done => {}
+            Publish::Unavailable if self.staged.is_empty() => {}
+            Publish::Unavailable => {
+                panic!("SubmissionQueue::sync called with the ring's host not entered")
+            }
+            Publish::Overflow { depth, queued } => overflow(depth, queued),
+        }
+    }
+
+    fn publish(&mut self) -> Publish {
+        let staged = &mut self.staged;
+        let published = self.ring.with(|ring, _| {
+            let depth = ring.depth as usize;
+            let queued = ring.sq.len() + staged.len();
+            if queued > depth {
+                return Err(Publish::Overflow { depth, queued });
+            }
+            ring.sq.extend(staged.drain(..));
+            Ok(ring.sq.len())
+        });
+        match published {
+            Ok(Ok(len)) => {
+                self.unconsumed = len;
+                Publish::Done
+            }
+            Ok(Err(refused)) => {
+                self.staged.clear();
+                refused
+            }
+            Err(_) => Publish::Unavailable,
+        }
+    }
+}
+
+#[cfg(feature = "fs")]
+fn overflow(depth: usize, queued: usize) -> ! {
+    panic!(
+        "submission queue holds {queued} entries on a ring of depth {depth}; \
+         only one handle may write to the SQ at a time"
+    )
+}
+
+#[cfg(feature = "fs")]
+impl Drop for SubmissionQueue<'_> {
+    fn drop(&mut self) {
+        // Staged entries cannot outlive a ring that is gone, so only the
+        // depth bound is worth reporting here.
+        if let Publish::Overflow { depth, queued } = self.publish() {
+            if !std::thread::panicking() {
+                overflow(depth, queued);
+            }
+        }
+    }
 }
 
 mod private {
     pub trait Sealed {}
     impl Sealed for super::Entry {}
+}
+
+#[cfg(all(test, feature = "fs"))]
+mod tests {
+    use crate::host::{enter, EnterCtx, IoUringHostState};
+    use crate::{opcode, types, IoUring};
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+    use std::sync::{Arc, Mutex};
+    use std::time::Duration;
+
+    fn fsync() -> super::Entry {
+        opcode::Fsync::new(types::Fd(-1)).build()
+    }
+
+    #[test]
+    fn sync_without_the_host_keeps_staged_entries() {
+        let host = Arc::new(Mutex::new(IoUringHostState::new()));
+        let ctx = || EnterCtx {
+            now: Duration::ZERO,
+        };
+        let guard = enter(&host, ctx());
+        let mut ring = IoUring::new(4).unwrap();
+        let mut sq = ring.submission();
+        unsafe { sq.push(&fsync()).unwrap() };
+        drop(guard);
+
+        let result = catch_unwind(AssertUnwindSafe(|| sq.sync()));
+        assert!(result.is_err(), "sync must not drop entries silently");
+        assert_eq!(sq.len(), 1);
+
+        let _guard = enter(&host, ctx());
+        sq.sync();
+        let queued = host.lock().unwrap().rings.values().next().unwrap().sq.len();
+        assert_eq!(queued, 1);
+    }
 }

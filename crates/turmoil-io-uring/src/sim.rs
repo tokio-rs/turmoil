@@ -15,8 +15,9 @@ use turmoil_fs::{Access, FsState, Written};
 /// [`crate::host::IoUringHostState::rings`].
 pub(crate) struct RingState {
     pub(crate) depth: u32,
-    /// Entries pushed via `SubmissionQueue::push` but not yet handed
-    /// off via `submit()`.
+    /// Entries published by `SubmissionQueue::sync` or by dropping the
+    /// handle that pushed them, and not yet handed off via `submit()`.
+    /// Entries still staged in a handle are not here.
     pub(crate) sq: VecDeque<SqEntry>,
     /// Ops accepted by `submit()` but whose scheduled completion time
     /// is still in the future.

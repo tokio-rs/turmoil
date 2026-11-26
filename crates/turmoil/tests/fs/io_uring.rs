@@ -1197,6 +1197,7 @@ async fn ring_handles_reject_another_hosts_registry() -> Result {
     let mut cq = unsafe { ring.completion_shared() };
     let submitter = ring.submitter();
     unsafe { sq.push(&entry)? };
+    sq.sync();
     submitter.submit()?;
     cq.sync();
     assert_eq!(cq.len(), 1);
@@ -1213,6 +1214,7 @@ async fn ring_handles_reject_another_hosts_registry() -> Result {
     assert!(unsafe { sq.push(&entry) }.is_err());
     assert_eq!(submitter.submit().unwrap_err().kind(), ErrorKind::NotFound);
     assert!(matches!(ready.readable().await, Err(e) if e.kind() == ErrorKind::NotFound));
+    drop(sq);
     drop(ring);
     assert_eq!(local.submit()?, 0);
     let mut cq = local.completion();

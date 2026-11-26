@@ -209,8 +209,9 @@ mod runtime {
         /// # Safety
         ///
         /// Mirrors the real crate's contract: the SQ has a single writer
-        /// at any time. The simulation does not currently enforce this;
-        /// it trusts the caller, same as the real `io-uring` crate.
+        /// at any time. The simulation trusts the caller, same as the real
+        /// `io-uring` crate, except that publishing entries past the ring's
+        /// depth panics.
         pub unsafe fn submission_shared(&self) -> squeue::SubmissionQueue<'_> {
             squeue::SubmissionQueue::new(&self.id)
         }
