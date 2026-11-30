@@ -4,7 +4,7 @@ use std::future::poll_fn;
 use std::io;
 use std::net::SocketAddr;
 use std::pin::Pin;
-use std::task::{Context, Poll, Waker};
+use std::task::{ready, Context, Poll, Waker};
 
 use tokio::io::{AsyncRead, AsyncWrite, Interest, ReadBuf, Ready};
 
@@ -62,8 +62,9 @@ impl TcpStream {
     }
 
     pub fn try_read(&self, buf: &mut [u8]) -> io::Result<usize> {
-        self.read
-            .try_io(sys(|k| k.poll_recv(self.fd, &mut noop_cx(), buf)))
+        self.try_io(Interest::READABLE, || {
+            sys(|k| k.poll_recv(self.fd, &mut noop_cx(), buf))
+        })
     }
 
     /// Read available data into the buffers in order without waiting.
@@ -72,20 +73,15 @@ impl TcpStream {
     /// or `WouldBlock` if no data is available. `Ok(0)` indicates EOF or that
     /// all supplied buffers are empty.
     pub fn try_read_vectored(&self, bufs: &mut [io::IoSliceMut<'_>]) -> io::Result<usize> {
-        self.read
-            .try_io(Poll::Ready(sys(|k| k.try_recv_vectored(self.fd, bufs))))
+        self.try_io(Interest::READABLE, || {
+            Poll::Ready(sys(|k| k.try_recv_vectored(self.fd, bufs)))
+        })
     }
 
     pub fn try_write(&self, buf: &[u8]) -> io::Result<usize> {
-        let result = sys(|k| k.poll_send(self.fd, &mut noop_cx(), buf));
-        if buf.is_empty() {
-            // An empty write succeeds even when the socket is not writable.
-            return match result {
-                Poll::Ready(result) => result,
-                Poll::Pending => unreachable!("empty write cannot block"),
-            };
-        }
-        self.write.try_io(result)
+        self.try_io(Interest::WRITABLE, || {
+            sys(|k| k.poll_send(self.fd, &mut noop_cx(), buf))
+        })
     }
 
     pub async fn peek(&self, buf: &mut [u8]) -> io::Result<usize> {
@@ -93,8 +89,9 @@ impl TcpStream {
         poll_fn(|cx| {
             waiter.set(cx.waker());
             let mut fan_out = Context::from_waker(self.read.waker());
-            self.read
-                .track_io(sys(|k| k.poll_peek(self.fd, &mut fan_out, buf)))
+            self.poll_io(Interest::READABLE, || {
+                sys(|k| k.poll_peek(self.fd, &mut fan_out, buf))
+            })
         })
         .await
     }
@@ -107,15 +104,41 @@ impl TcpStream {
         let fd = self.fd;
         self.read.poll(cx, |cx| {
             let unfilled = buf.initialize_unfilled();
-            match self.read.track_io(sys(|k| k.poll_peek(fd, cx, unfilled))) {
-                Poll::Ready(Ok(n)) => {
-                    buf.advance(n);
-                    Poll::Ready(Ok(n))
-                }
-                Poll::Ready(Err(e)) => Poll::Ready(Err(e)),
-                Poll::Pending => Poll::Pending,
-            }
+            let n = ready!(self.poll_io(Interest::READABLE, || {
+                sys(|k| k.poll_peek(fd, cx, unfilled))
+            }))?;
+            buf.advance(n);
+            Poll::Ready(Ok(n))
         })
+    }
+
+    /// Run `op` once cached readiness for `interest` allows it, clearing
+    /// readiness if `op` would block. This mirrors tokio's
+    /// `Registration`, so even an empty buffer waits for readiness.
+    fn poll_io<T>(
+        &self,
+        interest: Interest,
+        op: impl FnOnce() -> Poll<io::Result<T>>,
+    ) -> Poll<io::Result<T>> {
+        ready!(self.poll_ready(interest))?;
+        let direction = if interest.is_writable() {
+            &self.write
+        } else {
+            &self.read
+        };
+        direction.track_io(op())
+    }
+
+    /// Like [`Self::poll_io`], reporting `WouldBlock` instead of parking.
+    fn try_io<T>(
+        &self,
+        interest: Interest,
+        op: impl FnOnce() -> Poll<io::Result<T>>,
+    ) -> io::Result<T> {
+        match self.poll_io(interest, op) {
+            Poll::Ready(result) => result,
+            Poll::Pending => Err(io::ErrorKind::WouldBlock.into()),
+        }
     }
 
     pub fn set_ttl(&self, ttl: u32) -> io::Result<()> {
@@ -289,14 +312,17 @@ impl TcpStream {
         let fd = self.fd;
         self.read.poll(cx, |cx| {
             let unfilled = buf.initialize_unfilled();
-            match self.read.track_io(sys(|k| k.poll_recv(fd, cx, unfilled))) {
-                Poll::Ready(Ok(n)) => {
-                    buf.advance(n);
-                    Poll::Ready(Ok(()))
-                }
-                Poll::Ready(Err(e)) => Poll::Ready(Err(e)),
-                Poll::Pending => Poll::Pending,
+            let len = unfilled.len();
+            let n = ready!(self.poll_io(Interest::READABLE, || {
+                sys(|k| k.poll_recv(fd, cx, unfilled))
+            }))?;
+            // Like epoll-backed tokio, treat a short read as draining
+            // the socket.
+            if 0 < n && n < len {
+                self.read.clear();
             }
+            buf.advance(n);
+            Poll::Ready(Ok(()))
         })
     }
 
@@ -306,11 +332,14 @@ impl TcpStream {
         buf: &[u8],
     ) -> Poll<io::Result<usize>> {
         let fd = self.fd;
-        if buf.is_empty() {
-            return sys(|k| k.poll_send(fd, cx, buf));
-        }
         self.write.poll(cx, |cx| {
-            self.write.track_io(sys(|k| k.poll_send(fd, cx, buf)))
+            let n = ready!(self.poll_io(Interest::WRITABLE, || sys(|k| k.poll_send(fd, cx, buf))))?;
+            // Like epoll-backed tokio, treat a short write as filling
+            // the send buffer.
+            if 0 < n && n < buf.len() {
+                self.write.clear();
+            }
+            Poll::Ready(Ok(n))
         })
     }
 

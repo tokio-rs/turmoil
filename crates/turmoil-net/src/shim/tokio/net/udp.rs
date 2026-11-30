@@ -3,7 +3,7 @@
 use std::future::poll_fn;
 use std::io;
 use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr};
-use std::task::{Context, Poll, Waker};
+use std::task::{ready, Context, Poll, Waker};
 
 use tokio::io::{Interest, ReadBuf, Ready};
 
@@ -58,41 +58,58 @@ impl UdpSocket {
     }
 
     pub async fn recv_from(&self, buf: &mut [u8]) -> io::Result<(usize, SocketAddr)> {
-        poll_fn(|cx| {
+        self.recv_io(|cx| {
             let mut rb = ReadBuf::new(buf);
-            match self
-                .read
-                .track_io(sys(|k| k.poll_recv_from(self.fd, cx, &mut rb)))
-            {
-                Poll::Ready(Ok(Addr::Inet(peer))) => Poll::Ready(Ok((rb.filled().len(), peer))),
-                Poll::Ready(Ok(Addr::Unix(_))) => {
-                    panic!("UdpSocket is Addr::Inet")
-                }
-                Poll::Ready(Err(e)) => Poll::Ready(Err(e)),
-                Poll::Pending => Poll::Pending,
-            }
+            let from = ready!(sys(|k| k.poll_recv_from(self.fd, cx, &mut rb)))?;
+            Poll::Ready(Ok((rb.filled().len(), inet(from))))
         })
         .await
     }
 
     pub async fn recv(&self, buf: &mut [u8]) -> io::Result<usize> {
-        poll_fn(|cx| self.read.track_io(sys(|k| k.poll_recv(self.fd, cx, buf)))).await
+        self.recv_io(|cx| sys(|k| k.poll_recv(self.fd, cx, buf)))
+            .await
     }
 
     pub async fn peek_from(&self, buf: &mut [u8]) -> io::Result<(usize, SocketAddr)> {
-        poll_fn(|cx| {
+        self.recv_io(|cx| {
             let mut rb = ReadBuf::new(buf);
-            match self
-                .read
-                .track_io(sys(|k| k.poll_peek_from(self.fd, cx, &mut rb)))
-            {
-                Poll::Ready(Ok(Addr::Inet(peer))) => Poll::Ready(Ok((rb.filled().len(), peer))),
-                Poll::Ready(Ok(Addr::Unix(_))) => panic!("UdpSocket is Addr::Inet"),
-                Poll::Ready(Err(e)) => Poll::Ready(Err(e)),
-                Poll::Pending => Poll::Pending,
-            }
+            let from = ready!(sys(|k| k.poll_peek_from(self.fd, cx, &mut rb)))?;
+            Poll::Ready(Ok((rb.filled().len(), inet(from))))
         })
         .await
+    }
+
+    /// Wait for read readiness, then run `op`, as tokio's `async_io`
+    /// does. The kernel sees only the fan-out waker, so a cancelled
+    /// receive leaves no task waker behind.
+    async fn recv_io<T>(
+        &self,
+        mut op: impl FnMut(&mut Context<'_>) -> Poll<io::Result<T>>,
+    ) -> io::Result<T> {
+        let waiter = self.read.waiter();
+        poll_fn(|cx| {
+            waiter.set(cx.waker());
+            let mut fan_out = Context::from_waker(self.read.waker());
+            self.poll_recv_io(|| op(&mut fan_out))
+        })
+        .await
+    }
+
+    /// Run `op` once cached read readiness allows it, clearing readiness
+    /// if `op` would block.
+    fn poll_recv_io<T>(&self, op: impl FnOnce() -> Poll<io::Result<T>>) -> Poll<io::Result<T>> {
+        ready!(self.poll_ready(Interest::READABLE))?;
+        self.read.track_io(op())
+    }
+
+    /// Like [`Self::poll_recv_io`], reporting `WouldBlock` instead of
+    /// parking.
+    fn try_recv_io<T>(&self, op: impl FnOnce() -> Poll<io::Result<T>>) -> io::Result<T> {
+        match self.poll_recv_io(op) {
+            Poll::Ready(result) => result,
+            Poll::Pending => Err(io::ErrorKind::WouldBlock.into()),
+        }
     }
 
     pub fn try_send(&self, buf: &[u8]) -> io::Result<usize> {
@@ -106,19 +123,14 @@ impl UdpSocket {
     }
 
     pub fn try_recv(&self, buf: &mut [u8]) -> io::Result<usize> {
-        self.read
-            .try_io(sys(|k| k.poll_recv(self.fd, &mut noop_cx(), buf)))
+        self.try_recv_io(|| sys(|k| k.poll_recv(self.fd, &mut noop_cx(), buf)))
     }
 
     pub fn try_recv_from(&self, buf: &mut [u8]) -> io::Result<(usize, SocketAddr)> {
         let mut rb = ReadBuf::new(buf);
-        match self
-            .read
-            .try_io(sys(|k| k.poll_recv_from(self.fd, &mut noop_cx(), &mut rb)))?
-        {
-            Addr::Inet(peer) => Ok((rb.filled().len(), peer)),
-            Addr::Unix(_) => panic!("UdpSocket is Addr::Inet"),
-        }
+        let from =
+            self.try_recv_io(|| sys(|k| k.poll_recv_from(self.fd, &mut noop_cx(), &mut rb)))?;
+        Ok((rb.filled().len(), inet(from)))
     }
 
     /// Waits for any of the requested ready states. Sends never block,
@@ -313,5 +325,12 @@ fn unwrap_try(p: Poll<io::Result<usize>>) -> io::Result<usize> {
 impl Drop for UdpSocket {
     fn drop(&mut self) {
         sys(|k| k.close(self.fd));
+    }
+}
+
+fn inet(addr: Addr) -> SocketAddr {
+    match addr {
+        Addr::Inet(addr) => addr,
+        Addr::Unix(_) => panic!("UdpSocket is Addr::Inet"),
     }
 }

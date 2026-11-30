@@ -917,23 +917,31 @@ fn tcp_zero_length_reads_wait_for_data_or_eof() {
 }
 
 #[test]
-fn tcp_zero_length_write_ignores_full_buffers() {
+fn tcp_zero_length_write_waits_for_buffer_space() {
+    // Tokio waits for write readiness before writing, even an empty buffer.
     let cfg = KernelConfig::default().send_buf_cap(1).recv_buf_cap(1);
     fixture::lo_with_config(cfg, async {
         let listener = TcpListener::bind("127.0.0.1:8711").await.unwrap();
-        let (mut client, (_server, _)) =
+        let (mut client, (mut server, _)) =
             tokio::try_join!(TcpStream::connect("127.0.0.1:8711"), listener.accept()).unwrap();
         // One byte waits unread at the peer, one in our send buffer.
         client.write_all(b"xy").await.unwrap();
+        tokio::time::sleep(Duration::from_millis(10)).await;
         assert_eq!(
             client.try_write(b"z").unwrap_err().kind(),
             ErrorKind::WouldBlock
         );
-        let n = tokio::time::timeout(Duration::from_secs(1), client.write(b""))
-            .await
-            .expect("empty write waited for buffer space")
-            .unwrap();
-        assert_eq!(n, 0);
+        assert_eq!(
+            client.try_write(b"").unwrap_err().kind(),
+            ErrorKind::WouldBlock
+        );
+        let mut write = task::spawn(client.write(b""));
+        assert_pending!(write.poll());
+
+        assert_eq!(server.read_u8().await.unwrap(), b'x');
+        tokio::time::sleep(Duration::from_millis(10)).await;
+        assert!(write.is_woken());
+        assert_eq!(assert_ready_ok!(write.poll()), 0);
     });
 }
 

@@ -16,7 +16,8 @@ use indexmap::IndexMap;
 
 #[derive(Debug, Default)]
 struct List {
-    /// Readiness remains cached until an I/O attempt would block.
+    /// Readiness remains cached until an I/O attempt would block or,
+    /// for `poll_read` / `poll_write`, transfers less than requested.
     ready: bool,
     /// Shared slot for `poll_*` callers.
     poll: Option<Waker>,
@@ -68,30 +69,30 @@ impl Direction {
         &self.waker
     }
 
-    /// Latch observed readiness until an I/O attempt would block.
+    /// Latch observed readiness until it is cleared. Like tokio, I/O
+    /// runs only while this reports ready.
     pub(crate) fn cache_ready(&self, ready: bool) -> bool {
         let mut list = self.list.0.lock().unwrap();
         list.ready |= ready;
         list.ready
     }
 
-    pub(crate) fn track_io<T>(&self, result: Poll<io::Result<T>>) -> Poll<io::Result<T>> {
-        match &result {
-            Poll::Ready(Ok(_)) => self.list.0.lock().unwrap().ready = true,
-            Poll::Pending => self.list.0.lock().unwrap().ready = false,
-            Poll::Ready(Err(error)) if error.kind() == io::ErrorKind::WouldBlock => {
-                self.list.0.lock().unwrap().ready = false;
-            }
-            _ => {}
-        }
-        result
+    /// Forget cached readiness, as tokio's `clear_readiness` does.
+    pub(crate) fn clear(&self) {
+        self.list.0.lock().unwrap().ready = false;
     }
 
-    pub(crate) fn try_io<T>(&self, result: Poll<io::Result<T>>) -> io::Result<T> {
-        match self.track_io(result) {
-            Poll::Ready(result) => result,
-            Poll::Pending => Err(io::ErrorKind::WouldBlock.into()),
+    /// Clear cached readiness if the I/O attempt would block.
+    pub(crate) fn track_io<T>(&self, result: Poll<io::Result<T>>) -> Poll<io::Result<T>> {
+        let blocked = match &result {
+            Poll::Pending => true,
+            Poll::Ready(Err(error)) => error.kind() == io::ErrorKind::WouldBlock,
+            Poll::Ready(Ok(_)) => false,
+        };
+        if blocked {
+            self.clear();
         }
+        result
     }
 
     /// Replace the shared `poll_*` slot only when a caller parks.

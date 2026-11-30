@@ -499,6 +499,33 @@ fn udp_cancelled_readiness_releases_task_waker() {
 }
 
 #[test]
+fn udp_cancelled_receive_releases_task_waker() {
+    for method in 0..3 {
+        fixture::lo(async move {
+            let socket = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+            let sender = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+            // Leave readiness cached with an empty queue, so the receive
+            // reaches the kernel and parks there.
+            sender
+                .send_to(b"x", socket.local_addr().unwrap())
+                .await
+                .unwrap();
+            socket.readable().await.unwrap();
+            let mut buf = [0; 1];
+            assert_eq!(socket.try_recv(&mut buf).unwrap(), 1);
+
+            let mut task = task::spawn(());
+            task.enter(|cx, _| match method {
+                0 => assert_pending!(Box::pin(socket.recv(&mut buf)).as_mut().poll(cx)),
+                1 => assert_pending!(Box::pin(socket.recv_from(&mut buf)).as_mut().poll(cx)),
+                _ => assert_pending!(Box::pin(socket.peek_from(&mut buf)).as_mut().poll(cx)),
+            });
+            assert_eq!(task.waker_ref_count(), 1);
+        });
+    }
+}
+
+#[test]
 fn udp_poll_recv_ready_wakes_only_latest_poller() {
     fixture::lo(async {
         let receiver = UdpSocket::bind("127.0.0.1:0").await.unwrap();
@@ -602,19 +629,29 @@ fn dropped_tcp_socket_releases_poll_wakers() {
 }
 
 #[test]
-fn empty_write_preserves_pending_poll_waker() {
+fn empty_write_waits_for_write_readiness() {
+    // Tokio checks write readiness before every write, even an empty one,
+    // and `poll_write` shares the `poll_write_ready` waker slot.
     for same_task in [false, true] {
         fixture::lo_with_config(tiny(), async move {
             let (mut stream, mut peer) = pair(9116).await.unwrap();
             fill(&mut stream).await;
             let mut waiting = task::spawn(());
             waiting.enter(|cx, _| assert_pending!(stream.poll_write_ready(cx)));
-            let mut completed = task::spawn(());
-            let writer = if same_task {
-                &mut waiting
-            } else {
-                &mut completed
-            };
+            let mut other = task::spawn(());
+            let writer = if same_task { &mut waiting } else { &mut other };
+            writer.enter(|cx, _| assert_pending!(Pin::new(&mut stream).poll_write(cx, b"")));
+            assert_eq!(
+                stream.try_write(b"").unwrap_err().kind(),
+                ErrorKind::WouldBlock
+            );
+
+            assert_eq!(peer.read_u8().await.unwrap(), b'x');
+            sleep(Duration::from_millis(10)).await;
+            // Only the most recent `poll_*` caller is woken.
+            assert!(waiting.is_woken() == same_task);
+            let writer = if same_task { &mut waiting } else { &mut other };
+            assert!(writer.is_woken());
             writer.enter(|cx, _| {
                 assert_eq!(
                     assert_ready_ok!(Pin::new(&mut stream).poll_write(cx, b"")),
@@ -622,15 +659,31 @@ fn empty_write_preserves_pending_poll_waker() {
                 );
             });
             assert_eq!(stream.try_write(b"").unwrap(), 0);
-            assert_eq!(completed.waker_ref_count(), 1);
-
-            assert_eq!(peer.read_u8().await.unwrap(), b'x');
-            sleep(Duration::from_millis(10)).await;
-            assert!(waiting.is_woken());
-            waiting.enter(|cx, _| assert_ready_ok!(stream.poll_write_ready(cx)));
             assert_eq!(waiting.waker_ref_count(), 1);
+            assert_eq!(other.waker_ref_count(), 1);
         });
     }
+}
+
+#[test]
+fn short_transfers_clear_cached_readiness() {
+    fixture::lo_with_config(tiny(), async {
+        let (mut stream, mut peer) = pair(9119).await.unwrap();
+        // A write that takes one of two bytes means the buffer is full.
+        stream.writable().await.unwrap();
+        assert_eq!(stream.write(b"xy").await.unwrap(), 1);
+        let mut writable = task::spawn(stream.writable());
+        assert_pending!(writable.poll());
+        drop(writable);
+
+        // A read that returns one of two bytes means the buffer is empty.
+        peer.write_all(b"z").await.unwrap();
+        stream.readable().await.unwrap();
+        let mut buf = [0; 2];
+        assert_eq!(stream.read(&mut buf).await.unwrap(), 1);
+        let mut readable = task::spawn(stream.readable());
+        assert_pending!(readable.poll());
+    });
 }
 
 #[test]
