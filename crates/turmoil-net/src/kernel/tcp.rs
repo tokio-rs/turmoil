@@ -1506,7 +1506,9 @@ mod tests {
 
     #[test]
     fn late_reset_preserves_data_on_a_closed_connection() {
-        let (mut kernel, fd, mut reply) = connected(KernelConfig::default());
+        // Reading the 8-byte reply frees half the buffer, which would
+        // advertise a window update if reads after FIN still sent one.
+        let (mut kernel, fd, mut reply) = connected(KernelConfig::default().recv_buf_cap(16));
         let cx = &mut Context::from_waker(Waker::noop());
         assert_ready_ok!(kernel.poll_shutdown_write(fd, cx));
         kernel.egress(&mut Vec::new());
