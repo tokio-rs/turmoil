@@ -8,6 +8,7 @@
 //! single slot per direction, as tokio's do: only the most recent
 //! caller is woken.
 
+use std::io;
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Wake, Waker};
 
@@ -15,6 +16,8 @@ use indexmap::IndexMap;
 
 #[derive(Debug, Default)]
 struct List {
+    /// Readiness remains cached until an I/O attempt would block.
+    ready: bool,
     /// Shared slot for `poll_*` callers.
     poll: Option<Waker>,
     /// One entry per pending async wait, in registration order. `None`
@@ -65,21 +68,47 @@ impl Direction {
         &self.waker
     }
 
-    /// Poll using the shared `poll_*` slot. Retain only a pending caller.
+    /// Latch observed readiness until an I/O attempt would block.
+    pub(crate) fn cache_ready(&self, ready: bool) -> bool {
+        let mut list = self.list.0.lock().unwrap();
+        list.ready |= ready;
+        list.ready
+    }
+
+    pub(crate) fn track_io<T>(&self, result: Poll<io::Result<T>>) -> Poll<io::Result<T>> {
+        match &result {
+            Poll::Ready(Ok(_)) => self.list.0.lock().unwrap().ready = true,
+            Poll::Pending => self.list.0.lock().unwrap().ready = false,
+            Poll::Ready(Err(error)) if error.kind() == io::ErrorKind::WouldBlock => {
+                self.list.0.lock().unwrap().ready = false;
+            }
+            _ => {}
+        }
+        result
+    }
+
+    pub(crate) fn try_io<T>(&self, result: Poll<io::Result<T>>) -> io::Result<T> {
+        match self.track_io(result) {
+            Poll::Ready(result) => result,
+            Poll::Pending => Err(io::ErrorKind::WouldBlock.into()),
+        }
+    }
+
+    /// Replace the shared `poll_*` slot only when a caller parks.
+    /// A completed operation can coexist with an earlier pending wait.
     pub(crate) fn poll<T>(
         &self,
         cx: &mut Context<'_>,
         f: impl FnOnce(&mut Context<'_>) -> Poll<T>,
     ) -> Poll<T> {
-        {
+        // Kernel events and socket polls run synchronously on the host
+        // thread, so no readiness event can intervene before registration.
+        let result = f(&mut Context::from_waker(self.waker()));
+        if result.is_pending() {
             let mut list = self.list.0.lock().unwrap();
             if !list.poll.as_ref().is_some_and(|w| w.will_wake(cx.waker())) {
                 list.poll = Some(cx.waker().clone());
             }
-        }
-        let result = f(&mut Context::from_waker(self.waker()));
-        if result.is_ready() {
-            self.list.0.lock().unwrap().poll = None;
         }
         result
     }

@@ -62,10 +62,8 @@ impl TcpStream {
     }
 
     pub fn try_read(&self, buf: &mut [u8]) -> io::Result<usize> {
-        match sys(|k| k.poll_recv(self.fd, &mut noop_cx(), buf)) {
-            Poll::Ready(r) => r,
-            Poll::Pending => Err(io::ErrorKind::WouldBlock.into()),
-        }
+        self.read
+            .try_io(sys(|k| k.poll_recv(self.fd, &mut noop_cx(), buf)))
     }
 
     /// Read available data into the buffers in order without waiting.
@@ -74,14 +72,20 @@ impl TcpStream {
     /// or `WouldBlock` if no data is available. `Ok(0)` indicates EOF or that
     /// all supplied buffers are empty.
     pub fn try_read_vectored(&self, bufs: &mut [io::IoSliceMut<'_>]) -> io::Result<usize> {
-        sys(|k| k.try_recv_vectored(self.fd, bufs))
+        self.read
+            .try_io(Poll::Ready(sys(|k| k.try_recv_vectored(self.fd, bufs))))
     }
 
     pub fn try_write(&self, buf: &[u8]) -> io::Result<usize> {
-        match sys(|k| k.poll_send(self.fd, &mut noop_cx(), buf)) {
-            Poll::Ready(r) => r,
-            Poll::Pending => Err(io::ErrorKind::WouldBlock.into()),
+        let result = sys(|k| k.poll_send(self.fd, &mut noop_cx(), buf));
+        if buf.is_empty() {
+            // An empty write succeeds even when the socket is not writable.
+            return match result {
+                Poll::Ready(result) => result,
+                Poll::Pending => unreachable!("empty write cannot block"),
+            };
         }
+        self.write.try_io(result)
     }
 
     pub async fn peek(&self, buf: &mut [u8]) -> io::Result<usize> {
@@ -89,7 +93,8 @@ impl TcpStream {
         poll_fn(|cx| {
             waiter.set(cx.waker());
             let mut fan_out = Context::from_waker(self.read.waker());
-            sys(|k| k.poll_peek(self.fd, &mut fan_out, buf))
+            self.read
+                .track_io(sys(|k| k.poll_peek(self.fd, &mut fan_out, buf)))
         })
         .await
     }
@@ -102,7 +107,7 @@ impl TcpStream {
         let fd = self.fd;
         self.read.poll(cx, |cx| {
             let unfilled = buf.initialize_unfilled();
-            match sys(|k| k.poll_peek(fd, cx, unfilled)) {
+            match self.read.track_io(sys(|k| k.poll_peek(fd, cx, unfilled))) {
                 Poll::Ready(Ok(n)) => {
                     buf.advance(n);
                     Poll::Ready(Ok(n))
@@ -153,12 +158,12 @@ impl TcpStream {
         poll_fn(|cx| self.poll_ready_waiters(interest, cx, read.as_ref(), write.as_ref())).await
     }
 
-    /// Waits until a read would not block: data, EOF, or an error.
+    /// Waits for read readiness, cached until a read would block.
     pub async fn readable(&self) -> io::Result<()> {
         self.ready(Interest::READABLE).await.map(|_| ())
     }
 
-    /// Waits until a write would not block: buffer space, or an error.
+    /// Waits for write readiness, cached until a write would block.
     pub async fn writable(&self) -> io::Result<()> {
         self.ready(Interest::WRITABLE).await.map(|_| ())
     }
@@ -196,7 +201,10 @@ impl TcpStream {
     /// the directions it covers.
     fn poll_ready(&self, interest: Interest) -> Poll<io::Result<Ready>> {
         let ready = sys(|k| {
-            let ready = to_ready(k.readiness(self.fd)?, interest);
+            let mut readiness = k.readiness(self.fd)?;
+            readiness.readable = self.read.cache_ready(readiness.readable);
+            readiness.writable = self.write.cache_ready(readiness.writable);
+            let ready = to_ready(readiness, interest);
             if ready.is_empty() {
                 if interest.is_readable() || interest.is_error() {
                     k.register_read_waker(self.fd, self.read.waker())?;
@@ -281,7 +289,7 @@ impl TcpStream {
         let fd = self.fd;
         self.read.poll(cx, |cx| {
             let unfilled = buf.initialize_unfilled();
-            match sys(|k| k.poll_recv(fd, cx, unfilled)) {
+            match self.read.track_io(sys(|k| k.poll_recv(fd, cx, unfilled))) {
                 Poll::Ready(Ok(n)) => {
                     buf.advance(n);
                     Poll::Ready(Ok(()))
@@ -298,7 +306,12 @@ impl TcpStream {
         buf: &[u8],
     ) -> Poll<io::Result<usize>> {
         let fd = self.fd;
-        self.write.poll(cx, |cx| sys(|k| k.poll_send(fd, cx, buf)))
+        if buf.is_empty() {
+            return sys(|k| k.poll_send(fd, cx, buf));
+        }
+        self.write.poll(cx, |cx| {
+            self.write.track_io(sys(|k| k.poll_send(fd, cx, buf)))
+        })
     }
 
     pub(super) fn poll_shutdown_priv(&self, cx: &mut Context<'_>) -> Poll<io::Result<()>> {

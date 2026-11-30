@@ -693,7 +693,7 @@ impl Kernel {
         Ok(())
     }
 
-    /// Wake `waker` on the next write-side event (ACK, window, RST).
+    /// Wake `waker` on the next write-side event (ACK, shutdown, RST).
     pub fn register_write_waker(&mut self, fd: Fd, waker: &Waker) -> std::io::Result<()> {
         self.lookup_mut(fd)?.register_write_waker(waker);
         Ok(())

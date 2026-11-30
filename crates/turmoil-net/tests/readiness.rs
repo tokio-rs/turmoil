@@ -6,10 +6,11 @@
 
 use std::future::{poll_fn, Future};
 use std::io::{self, ErrorKind, IoSliceMut};
+use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
 
-use tokio::io::{AsyncReadExt, AsyncWriteExt, Interest, ReadBuf};
+use tokio::io::{AsyncReadExt, AsyncWrite, AsyncWriteExt, Interest, ReadBuf};
 use tokio::time::{sleep, timeout};
 use tokio_test::{assert_pending, assert_ready, assert_ready_ok, task};
 use turmoil_net::fixture;
@@ -31,6 +32,10 @@ async fn pair(port: u16) -> io::Result<(TcpStream, TcpStream)> {
 async fn fill(stream: &mut TcpStream) {
     stream.write_all(b"xy").await.unwrap();
     sleep(Duration::from_millis(10)).await;
+    assert_eq!(
+        stream.try_write(b"z").unwrap_err().kind(),
+        ErrorKind::WouldBlock
+    );
 }
 
 #[derive(Clone, Copy)]
@@ -417,6 +422,11 @@ fn udp_readiness() {
         poll_fn(|cx| a.poll_send_ready(cx)).await.unwrap();
         let mut buf = [0; 2];
         assert_eq!(a.try_recv(&mut buf).unwrap(), 2);
+        a.readable().await.unwrap();
+        assert_eq!(
+            a.try_recv(&mut buf).unwrap_err().kind(),
+            ErrorKind::WouldBlock
+        );
         assert!(timeout(Duration::from_secs(1), a.readable()).await.is_err());
     });
 }
@@ -588,5 +598,97 @@ fn dropped_tcp_socket_releases_poll_wakers() {
         drop(stream);
         assert_eq!(reader.waker_ref_count(), 1);
         assert_eq!(writer.waker_ref_count(), 1);
+    });
+}
+
+#[test]
+fn empty_write_preserves_pending_poll_waker() {
+    for same_task in [false, true] {
+        fixture::lo_with_config(tiny(), async move {
+            let (mut stream, mut peer) = pair(9116).await.unwrap();
+            fill(&mut stream).await;
+            let mut waiting = task::spawn(());
+            waiting.enter(|cx, _| assert_pending!(stream.poll_write_ready(cx)));
+            let mut completed = task::spawn(());
+            let writer = if same_task {
+                &mut waiting
+            } else {
+                &mut completed
+            };
+            writer.enter(|cx, _| {
+                assert_eq!(
+                    assert_ready_ok!(Pin::new(&mut stream).poll_write(cx, b"")),
+                    0
+                );
+            });
+            assert_eq!(stream.try_write(b"").unwrap(), 0);
+            assert_eq!(completed.waker_ref_count(), 1);
+
+            assert_eq!(peer.read_u8().await.unwrap(), b'x');
+            sleep(Duration::from_millis(10)).await;
+            assert!(waiting.is_woken());
+            waiting.enter(|cx, _| assert_ready_ok!(stream.poll_write_ready(cx)));
+            assert_eq!(waiting.waker_ref_count(), 1);
+        });
+    }
+}
+
+#[test]
+fn tcp_readiness_stays_cached_until_io_blocks() {
+    fixture::lo_with_config(tiny(), async {
+        let (stream, mut peer) = pair(9117).await.unwrap();
+        stream.writable().await.unwrap();
+        assert_eq!(stream.try_write(b"x").unwrap(), 1);
+        // Filling the buffer alone does not clear cached readiness.
+        let mut writable = task::spawn(stream.writable());
+        assert_ready_ok!(writable.poll());
+        assert_eq!(
+            stream.try_write(b"y").unwrap_err().kind(),
+            ErrorKind::WouldBlock
+        );
+        let mut writable = task::spawn(stream.writable());
+        assert_pending!(writable.poll());
+
+        peer.write_all(b"z").await.unwrap();
+        stream.readable().await.unwrap();
+        assert_eq!(stream.try_read(&mut [0]).unwrap(), 1);
+        let mut readable = task::spawn(stream.readable());
+        assert_ready_ok!(readable.poll());
+        assert_eq!(
+            stream
+                .try_read_vectored(&mut [IoSliceMut::new(&mut [0])])
+                .unwrap_err()
+                .kind(),
+            ErrorKind::WouldBlock
+        );
+        let mut readable = task::spawn(stream.readable());
+        assert_pending!(readable.poll());
+    });
+}
+
+#[test]
+fn pending_io_clears_cached_readiness() {
+    fixture::lo_with_config(tiny(), async {
+        let (mut stream, mut peer) = pair(9118).await.unwrap();
+        peer.write_all(b"x").await.unwrap();
+        stream.readable().await.unwrap();
+        assert_eq!(stream.read_u8().await.unwrap(), b'x');
+        {
+            let mut buf = [0];
+            let mut peek = task::spawn(stream.peek(&mut buf));
+            assert_pending!(peek.poll());
+        }
+        let mut readable = task::spawn(stream.readable());
+        assert_pending!(readable.poll());
+        drop(readable);
+
+        stream.writable().await.unwrap();
+        assert_eq!(stream.try_write(b"x").unwrap(), 1);
+        {
+            let mut write = task::spawn(stream.write(b"y"));
+            assert_pending!(write.poll());
+        }
+        let mut writable = task::spawn(stream.writable());
+        assert_pending!(writable.poll());
     });
 }

@@ -60,7 +60,10 @@ impl UdpSocket {
     pub async fn recv_from(&self, buf: &mut [u8]) -> io::Result<(usize, SocketAddr)> {
         poll_fn(|cx| {
             let mut rb = ReadBuf::new(buf);
-            match sys(|k| k.poll_recv_from(self.fd, cx, &mut rb)) {
+            match self
+                .read
+                .track_io(sys(|k| k.poll_recv_from(self.fd, cx, &mut rb)))
+            {
                 Poll::Ready(Ok(Addr::Inet(peer))) => Poll::Ready(Ok((rb.filled().len(), peer))),
                 Poll::Ready(Ok(Addr::Unix(_))) => {
                     panic!("UdpSocket is Addr::Inet")
@@ -73,13 +76,16 @@ impl UdpSocket {
     }
 
     pub async fn recv(&self, buf: &mut [u8]) -> io::Result<usize> {
-        poll_fn(|cx| sys(|k| k.poll_recv(self.fd, cx, buf))).await
+        poll_fn(|cx| self.read.track_io(sys(|k| k.poll_recv(self.fd, cx, buf)))).await
     }
 
     pub async fn peek_from(&self, buf: &mut [u8]) -> io::Result<(usize, SocketAddr)> {
         poll_fn(|cx| {
             let mut rb = ReadBuf::new(buf);
-            match sys(|k| k.poll_peek_from(self.fd, cx, &mut rb)) {
+            match self
+                .read
+                .track_io(sys(|k| k.poll_peek_from(self.fd, cx, &mut rb)))
+            {
                 Poll::Ready(Ok(Addr::Inet(peer))) => Poll::Ready(Ok((rb.filled().len(), peer))),
                 Poll::Ready(Ok(Addr::Unix(_))) => panic!("UdpSocket is Addr::Inet"),
                 Poll::Ready(Err(e)) => Poll::Ready(Err(e)),
@@ -100,19 +106,18 @@ impl UdpSocket {
     }
 
     pub fn try_recv(&self, buf: &mut [u8]) -> io::Result<usize> {
-        match sys(|k| k.poll_recv(self.fd, &mut noop_cx(), buf)) {
-            Poll::Ready(r) => r,
-            Poll::Pending => Err(io::ErrorKind::WouldBlock.into()),
-        }
+        self.read
+            .try_io(sys(|k| k.poll_recv(self.fd, &mut noop_cx(), buf)))
     }
 
     pub fn try_recv_from(&self, buf: &mut [u8]) -> io::Result<(usize, SocketAddr)> {
         let mut rb = ReadBuf::new(buf);
-        match sys(|k| k.poll_recv_from(self.fd, &mut noop_cx(), &mut rb)) {
-            Poll::Ready(Ok(Addr::Inet(peer))) => Ok((rb.filled().len(), peer)),
-            Poll::Ready(Ok(Addr::Unix(_))) => panic!("UdpSocket is Addr::Inet"),
-            Poll::Ready(Err(e)) => Err(e),
-            Poll::Pending => Err(io::ErrorKind::WouldBlock.into()),
+        match self
+            .read
+            .try_io(sys(|k| k.poll_recv_from(self.fd, &mut noop_cx(), &mut rb)))?
+        {
+            Addr::Inet(peer) => Ok((rb.filled().len(), peer)),
+            Addr::Unix(_) => panic!("UdpSocket is Addr::Inet"),
         }
     }
 
@@ -129,7 +134,7 @@ impl UdpSocket {
         .await
     }
 
-    /// Waits until a datagram is queued.
+    /// Waits for read readiness, cached until a receive would block.
     pub async fn readable(&self) -> io::Result<()> {
         self.ready(Interest::READABLE).await.map(|_| ())
     }
@@ -151,7 +156,9 @@ impl UdpSocket {
 
     fn poll_ready(&self, interest: Interest) -> Poll<io::Result<Ready>> {
         let ready = sys(|k| {
-            let ready = to_ready(k.readiness(self.fd)?, interest);
+            let mut readiness = k.readiness(self.fd)?;
+            readiness.readable = self.read.cache_ready(readiness.readable);
+            let ready = to_ready(readiness, interest);
             if ready.is_empty() && (interest.is_readable() || interest.is_error()) {
                 k.register_read_waker(self.fd, self.read.waker())?;
             }

@@ -2,6 +2,7 @@ use std::io::{ErrorKind, IoSliceMut};
 use std::time::Duration;
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio_test::{assert_pending, assert_ready_ok, task};
 use turmoil_net::fixture::{self, ClientServer};
 use turmoil_net::shim::tokio::net::{TcpListener, TcpStream};
 use turmoil_net::{rule, KernelConfig, Packet, Transport, Verdict};
@@ -875,16 +876,42 @@ fn tcp_data_to_closed_socket_is_reset() {
 }
 
 #[test]
-fn tcp_zero_length_read_completes_immediately() {
+fn tcp_zero_length_reads_wait_for_data_or_eof() {
     fixture::lo(async {
         let listener = TcpListener::bind("127.0.0.1:8710").await.unwrap();
-        let (mut client, (_server, _)) =
+        let (mut client, (mut server, _)) =
             tokio::try_join!(TcpStream::connect("127.0.0.1:8710"), listener.accept()).unwrap();
-        let n = tokio::time::timeout(Duration::from_secs(1), client.read(&mut []))
-            .await
-            .expect("zero-length read waited for data")
-            .unwrap();
-        assert_eq!(n, 0);
+
+        assert_eq!(
+            client.try_read(&mut []).unwrap_err().kind(),
+            ErrorKind::WouldBlock
+        );
+        assert_eq!(
+            client.try_read_vectored(&mut []).unwrap_err().kind(),
+            ErrorKind::WouldBlock
+        );
+        {
+            let mut read = task::spawn(client.read(&mut []));
+            assert_pending!(read.poll());
+            server.write_all(b"x").await.unwrap();
+            tokio::time::sleep(Duration::from_millis(10)).await;
+            assert!(read.is_woken());
+            assert_eq!(assert_ready_ok!(read.poll()), 0);
+        }
+        assert_eq!(client.try_read(&mut []).unwrap(), 0);
+        assert_eq!(client.try_read_vectored(&mut []).unwrap(), 0);
+        assert_eq!(client.peek(&mut []).await.unwrap(), 0);
+        assert_eq!(client.read_u8().await.unwrap(), b'x');
+
+        let mut peek = task::spawn(client.peek(&mut []));
+        assert_pending!(peek.poll());
+        server.shutdown().await.unwrap();
+        tokio::time::sleep(Duration::from_millis(10)).await;
+        assert!(peek.is_woken());
+        assert_eq!(assert_ready_ok!(peek.poll()), 0);
+        drop(peek);
+        assert_eq!(client.read(&mut []).await.unwrap(), 0);
+        assert_eq!(client.try_read_vectored(&mut []).unwrap(), 0);
         assert_eq!(client.peek(&mut []).await.unwrap(), 0);
     });
 }
@@ -907,5 +934,92 @@ fn tcp_zero_length_write_ignores_full_buffers() {
             .expect("empty write waited for buffer space")
             .unwrap();
         assert_eq!(n, 0);
+    });
+}
+
+#[test]
+fn tcp_reset_after_fin_preserves_response_and_eof() {
+    fixture::lo(async {
+        let listener = TcpListener::bind("127.0.0.1:8712").await.unwrap();
+        let (mut client, (mut server, _)) =
+            tokio::try_join!(TcpStream::connect("127.0.0.1:8712"), listener.accept()).unwrap();
+        server.write_all(b"response").await.unwrap();
+        drop(server);
+        tokio::time::sleep(Duration::from_millis(10)).await;
+
+        client.write_all(b"x").await.unwrap();
+        tokio::time::sleep(Duration::from_millis(10)).await;
+        assert_eq!(
+            client.try_write(b"x").unwrap_err().kind(),
+            ErrorKind::BrokenPipe
+        );
+        let mut peek = [0; 8];
+        assert_eq!(client.peek(&mut peek).await.unwrap(), 8);
+        assert_eq!(&peek, b"response");
+
+        let mut response = Vec::new();
+        client.read_to_end(&mut response).await.unwrap();
+        assert_eq!(response, b"response");
+        assert_eq!(client.peek(&mut peek).await.unwrap(), 0);
+        client.shutdown().await.unwrap();
+    });
+}
+
+#[test]
+fn tcp_half_closed_stream_drains_response_in_small_reads() {
+    for drop_write_half in [false, true] {
+        fixture::lo(async move {
+            let listener = TcpListener::bind("127.0.0.1:8713").await.unwrap();
+            let (client, (mut server, _)) =
+                tokio::try_join!(TcpStream::connect("127.0.0.1:8713"), listener.accept()).unwrap();
+            let (mut read, mut write) = client.into_split();
+            if drop_write_half {
+                drop(write);
+            } else {
+                write.shutdown().await.unwrap();
+            }
+            assert_eq!(server.read(&mut [0]).await.unwrap(), 0);
+            server.write_all(&[42; 40_000]).await.unwrap();
+            drop(server);
+            tokio::time::sleep(Duration::from_millis(10)).await;
+
+            let mut received = Vec::new();
+            let mut buf = [0; 4096];
+            loop {
+                let n = read.read(&mut buf).await.unwrap();
+                if n == 0 {
+                    break;
+                }
+                received.extend_from_slice(&buf[..n]);
+                tokio::time::sleep(Duration::from_millis(1)).await;
+            }
+            assert_eq!(received, vec![42; 40_000]);
+        });
+    }
+}
+
+#[test]
+fn tcp_copy_bidirectional_preserves_half_closed_reply() {
+    fixture::lo(async {
+        let listener = TcpListener::bind("127.0.0.1:8714").await.unwrap();
+        let (mut client, (mut downstream, _)) =
+            tokio::try_join!(TcpStream::connect("127.0.0.1:8714"), listener.accept()).unwrap();
+        let (mut upstream, (mut server, _)) =
+            tokio::try_join!(TcpStream::connect("127.0.0.1:8714"), listener.accept()).unwrap();
+        let gateway = tokio::spawn(async move {
+            tokio::io::copy_bidirectional(&mut downstream, &mut upstream)
+                .await
+                .unwrap()
+        });
+        let response = tokio::spawn(async move {
+            assert_eq!(server.read(&mut [0]).await.unwrap(), 0);
+            server.write_all(&vec![42; 300_000]).await.unwrap();
+        });
+        client.shutdown().await.unwrap();
+        let mut received = Vec::new();
+        client.read_to_end(&mut received).await.unwrap();
+        response.await.unwrap();
+        assert_eq!(gateway.await.unwrap(), (0, 300_000));
+        assert_eq!(received, vec![42; 300_000]);
     });
 }
