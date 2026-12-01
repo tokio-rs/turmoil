@@ -4,6 +4,7 @@
 //! an `AsyncFd` and without a `sync()`, a ring worked by a thread of its
 //! own and by a driver, and rings dropped with completions still in them.
 
+#![cfg(target_os = "linux")]
 #![cfg(feature = "io-uring")]
 
 turmoil_oracle::suite!(uring);

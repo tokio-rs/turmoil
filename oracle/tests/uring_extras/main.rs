@@ -7,6 +7,7 @@
 //! `submit_with_args` and the area `uring_queue` holds it to that: here
 //! they wait on nops and on a skipped completion, or on nothing at all.
 
+#![cfg(target_os = "linux")]
 #![cfg(feature = "io-uring")]
 
 turmoil_oracle::suite!(uring, real_only = "the shim has no such API");

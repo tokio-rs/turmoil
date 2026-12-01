@@ -28,11 +28,13 @@ cargo test -p turmoil-oracle --all-features --no-fail-fast -- --ignored
 TURMOIL_ORACLE=record cargo test -p turmoil-oracle --all-features -- --ignored
 ```
 
+Both arms are Linux: elsewhere the crate builds, and has no tests.
+
 Without `--all-features` only the `net` suite builds: the `fs` and `io-uring`
 features turn on the unstable features of `turmoil` that those suites need.
 Add `--test <area>` to run one area, and a name to run one case.
 
-The real arm is Linux, as a user who is not root. Its `net` suite needs
+The real arm runs as a user who is not root. Its `net` suite needs
 `unshare` and `ip`, and a kernel that lets a user make namespaces. To record
 the `fs` and `uring` suites, `TMPDIR` and the build have to be on two kinds of
 filesystem: `TMPDIR=/dev/shm` where they are not.

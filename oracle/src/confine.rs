@@ -1,5 +1,4 @@
-//! What only Linux can do for a real run. The real arm is one of Linux:
-//! elsewhere this file is another, which does nothing.
+//! What only Linux can do for a real run.
 
 use crate::job::Setup;
 use std::path::Path;

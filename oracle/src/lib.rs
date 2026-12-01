@@ -12,9 +12,11 @@
 //! See the README of this crate for how to write a case and how to run
 //! the arms.
 
+// The snapshots are of Linux, and the cases use what only Linux has, such
+// as `O_PATH`.
+#![cfg(target_os = "linux")]
+
 mod case;
-// The real arm is one of Linux, and so is what readies a thread for it.
-#[cfg_attr(not(target_os = "linux"), path = "elsewhere.rs")]
 mod confine;
 mod job;
 mod judge;
@@ -57,15 +59,7 @@ macro_rules! suite {
         #[ignore = $why]
         fn sim() {}
     };
-    (@arm $suite:ident real $names:ident) => {
-        // The oracle is Linux.
-        #[cfg(target_os = "linux")]
-        $crate::suite!(@module $suite real $names);
-    };
-    (@arm $suite:ident sim $names:ident) => {
-        $crate::suite!(@module $suite sim $names);
-    };
-    (@module $suite:ident $arm:ident $names:ident) => {
+    (@arm $suite:ident $arm:ident $names:ident) => {
         // The cases are beside `main.rs`, not in a directory of the arm.
         #[path = "."]
         mod $arm {
@@ -194,9 +188,9 @@ mod tests {
     use std::path::Path;
 
     /// What `suite!` cannot see to for an area. rustfmt finds a file by
-    /// the `mod` that declares it, and looks for none in a macro. A suite
-    /// behind a feature is not there to name without it. And an area goes
-    /// by the name of its crate, which has no hyphen.
+    /// the `mod` that declares it, and looks for none in a macro. No suite
+    /// is there to name off Linux, nor one behind a feature without it. And
+    /// an area goes by the name of its crate, which has no hyphen.
     #[test]
     fn every_area_is_declared_in_full() {
         let tests = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
@@ -208,6 +202,8 @@ mod tests {
             assert!(!name.contains('-'), "{name}: an area is named like a crate");
             let shown = has("#[cfg(rustfmt)]\nmod cases;");
             assert!(shown, "{name}: main.rs hides the cases from rustfmt");
+            let linux = has("#![cfg(target_os = \"linux\")]");
+            assert!(linux, "{name}: main.rs is not behind Linux");
             let gates = [("suite!(fs", "fs"), ("suite!(uring", "io-uring")];
             for (suite, feature) in gates {
                 let gated = !has(suite) || has(&format!("#![cfg(feature = \"{feature}\")]"));

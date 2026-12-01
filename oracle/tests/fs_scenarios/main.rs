@@ -3,6 +3,7 @@
 //! log, a tree walked and copied, files copied and buffered, a table of
 //! records, and several files at once.
 
+#![cfg(target_os = "linux")]
 #![cfg(feature = "fs")]
 
 turmoil_oracle::suite!(fs);

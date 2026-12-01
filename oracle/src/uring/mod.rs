@@ -19,7 +19,6 @@ const SUITE: Suite = Suite {
 
 /// The real arm: a ring of the kernel, and files in a scratch directory
 /// of the machine.
-#[cfg(target_os = "linux")]
 #[path = "."]
 pub mod real {
     pub use crate::real_cases as cases;
@@ -43,7 +42,6 @@ pub mod real {
 }
 
 /// The real arm of an area that the simulation has no arm for.
-#[cfg(target_os = "linux")]
 pub mod real_only {
     pub use super::real::*;
     pub use crate::real_only_cases as cases;

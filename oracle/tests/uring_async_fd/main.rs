@@ -1,5 +1,6 @@
 //! The readiness of a ring, through an `AsyncFd`.
 
+#![cfg(target_os = "linux")]
 #![cfg(feature = "io-uring")]
 
 turmoil_oracle::suite!(uring);

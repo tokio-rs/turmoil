@@ -3,6 +3,7 @@
 //! becomes of a file that is opened, written, removed, renamed or given
 //! permissions through one.
 
+#![cfg(target_os = "linux")]
 #![cfg(feature = "fs")]
 
 turmoil_oracle::suite!(fs);

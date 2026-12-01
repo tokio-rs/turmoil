@@ -38,7 +38,8 @@ Public-API drift on `turmoil` is gated by `cargo-check-external-types` in CI.
 
 A change to how a shim behaves may close a gap that the oracle tests have on
 file, or open one. `oracle/README.md` says what to do then, and how to hold
-the snapshots to real Tokio again (`-- --ignored`, on Linux).
+the snapshots to real Tokio again (`-- --ignored`). The oracle crate is
+Linux: elsewhere it builds, and has no tests.
 
 ## Commit style
 

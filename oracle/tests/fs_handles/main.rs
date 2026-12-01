@@ -2,6 +2,7 @@
 //! tells of a file that is removed, renamed, replaced, cut short or given
 //! another mode after it was opened, and a handle on a directory.
 
+#![cfg(target_os = "linux")]
 #![cfg(feature = "fs")]
 
 turmoil_oracle::suite!(fs);

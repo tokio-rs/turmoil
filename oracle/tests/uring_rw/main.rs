@@ -1,5 +1,6 @@
 //! Reads and writes through a ring.
 
+#![cfg(target_os = "linux")]
 #![cfg(feature = "io-uring")]
 
 turmoil_oracle::suite!(uring);
