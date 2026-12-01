@@ -69,7 +69,7 @@ pub(super) fn poll_connect(
             | TcpState::CloseWait
             | TcpState::LastAck
             | TcpState::Closing => {
-                if tcb.timed_out {
+                if tcb.aborted == Some(ErrorKind::TimedOut) {
                     Poll::Ready(Err(Error::from(ErrorKind::TimedOut)))
                 } else {
                     Poll::Ready(Err(Error::from(ErrorKind::ConnectionRefused)))
@@ -98,8 +98,7 @@ pub(super) fn poll_connect(
             wr_closed: false,
             peer_fin: false,
             fin_seq: None,
-            reset: false,
-            timed_out: false,
+            aborted: None,
             egress_since_ack: 0,
             retx_attempts: 0,
         });
@@ -198,13 +197,6 @@ fn handle_on_connection(
     remote: SocketAddr,
     s: &TcpSegment,
 ) {
-    // RST trumps all other processing. Tear the connection down and
-    // wake every parked task with ConnectionReset.
-    if s.flags.rst {
-        abort_connection(k, fd);
-        return;
-    }
-
     let state = k
         .lookup(fd)
         .expect("fd present")
@@ -212,6 +204,13 @@ fn handle_on_connection(
         .as_ref()
         .expect("tcb present")
         .state;
+    // Late resets cannot discard data from a completed connection.
+    if s.flags.rst {
+        if state != TcpState::Closed {
+            abort_connection(k, fd);
+        }
+        return;
+    }
     match state {
         // Client received SYN-ACK. Move to Established and ACK.
         TcpState::SynSent if s.flags.syn && s.flags.ack => {
@@ -276,8 +275,8 @@ fn handle_on_connection(
 }
 
 /// ACK processing, in-order data receipt, FIN handling, and waker
-/// plumbing. Out-of-order segments are dropped — v1's fabric is
-/// reliable.
+/// plumbing. Out-of-order segments are dropped and answered with a
+/// duplicate ACK so the sender learns where to resume.
 fn handle_established(
     k: &mut Kernel,
     fd: Fd,
@@ -285,18 +284,31 @@ fn handle_established(
     remote: SocketAddr,
     s: &TcpSegment,
 ) {
+    // Data for a socket the app already closed has no reader. Linux
+    // resets the connection (`tcp_rcv_state_process` on an orphan in
+    // FIN_WAIT) so the peer stops sending into the void.
+    let st = k.lookup(fd).unwrap();
+    let rcv_nxt = st.tcb.as_ref().unwrap().rcv_nxt;
+    let end = s.seq.wrapping_add(s.payload.len() as u32);
+    if st.fd_closed && !s.payload.is_empty() && seq_gt(end, rcv_nxt) {
+        emit_rst(k, local, remote, s);
+        abort_connection(k, fd);
+        return;
+    }
+
     let mut wake_write = false;
     let mut wake_read = false;
-    let mut send_ack = false;
+    // Reply to data, FIN, retransmitted SYN-ACKs, and window probes,
+    // including segments we cannot accept. This recovers lost ACKs.
+    let probe = s.payload.is_empty() && s.seq == rcv_nxt.wrapping_sub(1);
+    let send_ack = s.flags.syn || s.flags.fin || !s.payload.is_empty() || probe;
     let recv_cap = k.recv_buf_cap;
 
     {
         let st = k.lookup_mut(fd).unwrap();
         let tcb = st.tcb.as_mut().unwrap();
-
         // ACK: drain ACK'd bytes from send_buf, refresh advertised
-        // window. Any ACK is worth waking a parked writer for — either
-        // bytes drained or the window grew.
+        // window. Wake parked writers only when the ACK advances.
         if s.flags.ack {
             let acked = s.ack.wrapping_sub(tcb.snd_una);
             let in_flight = tcb.snd_nxt.wrapping_sub(tcb.snd_una);
@@ -316,6 +328,7 @@ fn handle_established(
                 // Progress — retx machinery resets.
                 tcb.egress_since_ack = 0;
                 tcb.retx_attempts = 0;
+                wake_write = true;
 
                 // Advance state machine on FIN-ACK.
                 if fin_acked {
@@ -327,21 +340,24 @@ fn handle_established(
                     };
                 }
             }
+            if tcb.snd_wnd == 0 && s.window > 0 {
+                // Persist probes share the idle counter. Newly sent
+                // data gets a full retransmission interval.
+                tcb.egress_since_ack = 0;
+            }
             tcb.snd_wnd = s.window;
-            wake_write = true;
         }
 
         // Data: accept if it lands exactly at rcv_nxt and fits under
         // the receive cap. Gaps, overlaps, and overruns all drop.
         let tcb = st.tcb.as_mut().unwrap();
-        if !s.payload.is_empty() && s.seq == tcb.rcv_nxt && !tcb.peer_fin {
+        if s.seq == tcb.rcv_nxt && !tcb.peer_fin {
             let room = recv_cap.saturating_sub(tcb.recv_buf.len());
             let n = s.payload.len().min(room);
             if n > 0 {
                 tcb.recv_buf.extend_from_slice(&s.payload[..n]);
                 tcb.rcv_nxt = tcb.rcv_nxt.wrapping_add(n as u32);
                 wake_read = true;
-                send_ack = true;
             }
         }
 
@@ -353,7 +369,6 @@ fn handle_established(
             if fin_seq == tcb.rcv_nxt {
                 tcb.peer_fin = true;
                 tcb.rcv_nxt = tcb.rcv_nxt.wrapping_add(1);
-                send_ack = true;
                 // Wake any parked reader so it can observe EOF once
                 // the buffer drains.
                 wake_read = true;
@@ -376,31 +391,8 @@ fn handle_established(
     }
 
     if send_ack {
-        let (snd_nxt, rcv_nxt, window) = {
-            let tcb = k.lookup(fd).unwrap().tcb.as_ref().unwrap();
-            (
-                tcb.snd_nxt,
-                tcb.rcv_nxt,
-                advertised_window(recv_cap, tcb.recv_buf.len()),
-            )
-        };
-        emit(
-            k,
-            local,
-            remote,
-            TcpSegment {
-                src_port: local.port(),
-                dst_port: remote.port(),
-                seq: snd_nxt,
-                ack: rcv_nxt,
-                flags: TcpFlags {
-                    ack: true,
-                    ..TcpFlags::default()
-                },
-                window,
-                payload: Bytes::new(),
-            },
-        );
+        let seq = k.lookup(fd).unwrap().tcb.as_ref().unwrap().snd_nxt;
+        emit_ack_at(k, fd, seq);
     }
 }
 
@@ -462,8 +454,7 @@ fn accept_syn(
             wr_closed: false,
             peer_fin: false,
             fin_seq: None,
-            reset: false,
-            timed_out: false,
+            aborted: None,
             egress_since_ack: 0,
             retx_attempts: 0,
         });
@@ -557,8 +548,7 @@ pub(super) fn on_close(k: &mut Kernel, fd: Fd) -> bool {
                 }
             }
             (Type::Stream, Some(tcb), _)
-                if !tcb.reset
-                    && !tcb.timed_out
+                if tcb.aborted.is_none()
                     && tcb.state != TcpState::Closed
                     && tcb.state != TcpState::SynSent
                     && tcb.state != TcpState::SynReceived =>
@@ -707,7 +697,7 @@ pub(super) fn reap_closed(k: &mut Kernel) {
             s.fd_closed
                 && s.tcb
                     .as_ref()
-                    .map(|t| t.state == TcpState::Closed || t.reset)
+                    .map(|t| t.state == TcpState::Closed)
                     .unwrap_or(true)
         })
         .map(|(fd, _)| fd)
@@ -717,12 +707,16 @@ pub(super) fn reap_closed(k: &mut Kernel) {
     }
 }
 
-/// Mark a connection as aborted. Buffers are cleared (post-RST reads
-/// should see the error, not stale data), state moves to `Closed`,
-/// `reset` is set so subsequent ops return `ConnectionReset`, and all
-/// parked tasks wake so they can observe the new state.
+/// Mark a connection as aborted and wake parked tasks. Reads retain
+/// buffered data and EOF when the peer has already finished sending.
 fn abort_connection(k: &mut Kernel, fd: Fd) {
-    abort_with(k, fd, AbortReason::Reset);
+    let tcb = k.lookup(fd).unwrap().tcb.as_ref().unwrap();
+    let error = if tcb.state == TcpState::CloseWait {
+        ErrorKind::BrokenPipe
+    } else {
+        ErrorKind::ConnectionReset
+    };
+    abort_with(k, fd, error);
 }
 
 /// Abort via retransmit exhaustion. Same flush/wake as
@@ -731,37 +725,23 @@ fn abort_connection(k: &mut Kernel, fd: Fd) {
 /// `tcp_retries2`. No RST is emitted — exhaustion means packets
 /// weren't reaching the peer, so another RST would fare no better.
 fn abort_timed_out(k: &mut Kernel, fd: Fd) {
-    abort_with(k, fd, AbortReason::TimedOut);
-}
-
-enum AbortReason {
-    Reset,
-    TimedOut,
+    abort_with(k, fd, ErrorKind::TimedOut);
 }
 
 /// Returns the post-abort error a syscall should surface, if any.
-/// `reset` wins over `timed_out` when both somehow land — RST is the
-/// stronger signal — but in practice only one ever fires per TCB.
 fn abort_error(tcb: &Tcb) -> Option<Error> {
-    if tcb.reset {
-        Some(Error::from(ErrorKind::ConnectionReset))
-    } else if tcb.timed_out {
-        Some(Error::from(ErrorKind::TimedOut))
-    } else {
-        None
-    }
+    tcb.aborted.map(Error::from)
 }
 
-fn abort_with(k: &mut Kernel, fd: Fd, reason: AbortReason) {
+fn abort_with(k: &mut Kernel, fd: Fd, error: ErrorKind) {
     let st = k.lookup_mut(fd).unwrap();
     if let Some(tcb) = st.tcb.as_mut() {
+        tcb.aborted = Some(error);
         tcb.state = TcpState::Closed;
-        match reason {
-            AbortReason::Reset => tcb.reset = true,
-            AbortReason::TimedOut => tcb.timed_out = true,
-        }
         tcb.send_buf.clear();
-        tcb.recv_buf.clear();
+        if !tcb.peer_fin {
+            tcb.recv_buf.clear();
+        }
     }
     if let Some(w) = st.connect_waker.take() {
         w.wake();
@@ -902,6 +882,55 @@ fn initial_sequence(k: &mut Kernel) -> u32 {
     v
 }
 
+enum ReadState {
+    Data,
+    Eof,
+    WouldBlock,
+    Failed(Error),
+}
+
+fn read_state(tcb: &Tcb) -> ReadState {
+    if !tcb.peer_fin {
+        if let Some(error) = abort_error(tcb) {
+            return ReadState::Failed(error);
+        }
+    }
+    if !tcb.recv_buf.is_empty() {
+        ReadState::Data
+    } else if tcb.peer_fin {
+        ReadState::Eof
+    } else if matches!(
+        tcb.state,
+        TcpState::Established | TcpState::FinWait1 | TcpState::FinWait2 | TcpState::CloseWait
+    ) {
+        ReadState::WouldBlock
+    } else {
+        ReadState::Failed(ErrorKind::NotConnected.into())
+    }
+}
+
+enum WriteState {
+    Space(usize),
+    WouldBlock,
+    Failed(Error),
+}
+
+fn write_state(tcb: &Tcb, send_cap: usize) -> WriteState {
+    if let Some(error) = abort_error(tcb) {
+        return WriteState::Failed(error);
+    }
+    if tcb.wr_closed {
+        return WriteState::Failed(ErrorKind::BrokenPipe.into());
+    }
+    if !matches!(tcb.state, TcpState::Established | TcpState::CloseWait) {
+        return WriteState::Failed(ErrorKind::NotConnected.into());
+    }
+    match send_cap.saturating_sub(tcb.send_buf.len()) {
+        0 => WriteState::WouldBlock,
+        space => WriteState::Space(space),
+    }
+}
+
 /// Copy bytes into the socket's `send_buf`, up to the remaining
 /// capacity. Returns `Pending` (parking write-side waker) when the buffer
 /// is already full. Segmentation and the actual wire emit happen later,
@@ -920,23 +949,16 @@ pub(super) fn poll_send(
     let Some(tcb) = st.tcb.as_ref() else {
         return Poll::Ready(Err(Error::from(ErrorKind::NotConnected)));
     };
-    if let Some(e) = abort_error(tcb) {
-        return Poll::Ready(Err(e));
-    }
-    if tcb.wr_closed {
-        return Poll::Ready(Err(Error::from(ErrorKind::BrokenPipe)));
-    }
-    // Accept writes while the connection is open for sending. CloseWait
-    // means the peer finished but we can keep sending until the app
-    // closes too.
-    if !matches!(tcb.state, TcpState::Established | TcpState::CloseWait) {
-        return Poll::Ready(Err(Error::from(ErrorKind::NotConnected)));
-    }
-    let space = send_cap.saturating_sub(tcb.send_buf.len());
-    if space == 0 {
-        st.register_write_waker(cx.waker());
-        return Poll::Pending;
-    }
+    let space = match write_state(tcb, send_cap) {
+        WriteState::Failed(error) => return Poll::Ready(Err(error)),
+        // An empty write needs no buffer space, so it never waits.
+        _ if buf.is_empty() => return Poll::Ready(Ok(0)),
+        WriteState::WouldBlock => {
+            st.register_write_waker(cx.waker());
+            return Poll::Pending;
+        }
+        WriteState::Space(space) => space,
+    };
     let n = buf.len().min(space);
     st.tcb
         .as_mut()
@@ -961,8 +983,10 @@ pub(super) fn poll_shutdown_write(
     let Some(tcb) = st.tcb.as_mut() else {
         return Poll::Ready(Err(Error::from(ErrorKind::NotConnected)));
     };
-    if let Some(e) = abort_error(tcb) {
-        return Poll::Ready(Err(e));
+    if !tcb.peer_fin {
+        if let Some(e) = abort_error(tcb) {
+            return Poll::Ready(Err(e));
+        }
     }
     if tcb.wr_closed {
         return Poll::Ready(Ok(()));
@@ -977,6 +1001,9 @@ pub(super) fn poll_shutdown_write(
         TcpState::CloseWait => TcpState::LastAck,
         other => other,
     };
+    // Writes now fail immediately, even if the send buffer is still full.
+    // Wake readiness waiters so they can observe that transition.
+    st.wake_write();
     Poll::Ready(Ok(()))
 }
 
@@ -1000,48 +1027,28 @@ pub(super) fn poll_recv_vectored(
     bufs: &mut [std::io::IoSliceMut<'_>],
 ) -> Poll<Result<usize>> {
     let recv_cap = k.recv_buf_cap;
-    let (n, should_update_window, local, remote) = {
+    let (n, window_before, window_after, peer_fin, local) = {
         let st = match k.lookup_mut(fd) {
             Ok(st) => st,
             Err(e) => return Poll::Ready(Err(e)),
         };
-        // Inspect without holding a borrow across the mutable ops.
-        let (empty, peer_fin, abort_err, readable_state, peer) = match st.tcb.as_ref() {
-            None => return Poll::Ready(Err(Error::from(ErrorKind::NotConnected))),
-            Some(t) => (
-                t.recv_buf.is_empty(),
-                t.peer_fin,
-                abort_error(t),
-                matches!(
-                    t.state,
-                    TcpState::Established
-                        | TcpState::FinWait1
-                        | TcpState::FinWait2
-                        | TcpState::CloseWait
-                ),
-                t.peer,
-            ),
+        let Some(tcb) = st.tcb.as_ref() else {
+            return Poll::Ready(Err(Error::from(ErrorKind::NotConnected)));
         };
-        // Abort wins over buffered data — callers need the error.
-        if let Some(e) = abort_err {
-            return Poll::Ready(Err(e));
-        }
-        if empty {
-            // Clean EOF — peer sent FIN and we've drained everything.
-            // `Ready(Ok(0))` is the standard EOF signal.
-            if peer_fin {
-                return Poll::Ready(Ok(0));
+        match read_state(tcb) {
+            ReadState::Data => {}
+            ReadState::Eof => return Poll::Ready(Ok(0)),
+            ReadState::Failed(error) => return Poll::Ready(Err(error)),
+            ReadState::WouldBlock => {
+                if let Some(cx) = cx {
+                    st.register_read_waker(cx.waker());
+                }
+                return Poll::Pending;
             }
-            if !readable_state {
-                return Poll::Ready(Err(Error::from(ErrorKind::NotConnected)));
-            }
-            if let Some(cx) = cx {
-                st.register_read_waker(cx.waker());
-            }
-            return Poll::Pending;
         }
         let local = bound_endpoint(st);
         let tcb = st.tcb.as_mut().unwrap();
+        let window_before = recv_cap.saturating_sub(tcb.recv_buf.len());
         let mut n = 0;
         for buf in bufs {
             let len = tcb.recv_buf.len().min(buf.len());
@@ -1052,39 +1059,21 @@ pub(super) fn poll_recv_vectored(
                 break;
             }
         }
-        // Window-update trigger: if we freed ≥ half the recv cap,
-        // advertise. Crude SWS avoidance; refine alongside real flow
-        // control.
-        let should_update = n >= recv_cap / 2;
-        (n, should_update, local, peer)
+        // Window-update trigger: advertise once the window reopens to a
+        // useful size, or when we freed ≥ half the recv cap. Without the
+        // first rule a peer stalled on a (nearly) zero window waits
+        // forever when the app drains in small reads.
+        let window_after = recv_cap.saturating_sub(tcb.recv_buf.len());
+        (n, window_before, window_after, tcb.peer_fin, local)
     };
+    let useful = (recv_cap / 2).min(mss_for(k, local.ip())).max(1);
+    let should_update_window = !peer_fin
+        && n > 0
+        && (n >= recv_cap / 2 || (window_before < useful && window_after >= useful));
 
     if should_update_window {
-        let (snd_nxt, rcv_nxt, window) = {
-            let tcb = k.lookup(fd).unwrap().tcb.as_ref().unwrap();
-            (
-                tcb.snd_nxt,
-                tcb.rcv_nxt,
-                advertised_window(recv_cap, tcb.recv_buf.len()),
-            )
-        };
-        emit(
-            k,
-            local,
-            remote,
-            TcpSegment {
-                src_port: local.port(),
-                dst_port: remote.port(),
-                seq: snd_nxt,
-                ack: rcv_nxt,
-                flags: TcpFlags {
-                    ack: true,
-                    ..TcpFlags::default()
-                },
-                window,
-                payload: Bytes::new(),
-            },
-        );
+        let seq = k.lookup(fd).unwrap().tcb.as_ref().unwrap().snd_nxt;
+        emit_ack_at(k, fd, seq);
     }
 
     Poll::Ready(Ok(n))
@@ -1105,25 +1094,34 @@ pub(super) fn poll_peek(
     let Some(tcb) = st.tcb.as_ref() else {
         return Poll::Ready(Err(Error::from(ErrorKind::NotConnected)));
     };
-    if let Some(e) = abort_error(tcb) {
-        return Poll::Ready(Err(e));
-    }
-    if tcb.recv_buf.is_empty() {
-        if tcb.peer_fin {
-            return Poll::Ready(Ok(0));
+    match read_state(tcb) {
+        ReadState::Data => {}
+        ReadState::Eof => return Poll::Ready(Ok(0)),
+        ReadState::Failed(error) => return Poll::Ready(Err(error)),
+        ReadState::WouldBlock => {
+            st.register_read_waker(cx.waker());
+            return Poll::Pending;
         }
-        if !matches!(
-            tcb.state,
-            TcpState::Established | TcpState::FinWait1 | TcpState::FinWait2 | TcpState::CloseWait
-        ) {
-            return Poll::Ready(Err(Error::from(ErrorKind::NotConnected)));
-        }
-        st.register_read_waker(cx.waker());
-        return Poll::Pending;
     }
     let n = tcb.recv_buf.len().min(buf.len());
     buf[..n].copy_from_slice(&tcb.recv_buf[..n]);
     Poll::Ready(Ok(n))
+}
+
+/// Mirrors `tcp_poll`: an abort sets every flag; a FIN closes the read
+/// side; `write_closed` needs both directions shut, like `EPOLLHUP`.
+pub(super) fn readiness(st: &Socket, send_cap: usize) -> super::Readiness {
+    let tcb = st.tcb.as_ref().expect("connected stream has tcb");
+    let closed = tcb.state == TcpState::Closed;
+    let read_closed = tcb.peer_fin || closed;
+    let write_closed = closed || (tcb.wr_closed && tcb.peer_fin);
+    super::Readiness {
+        readable: !matches!(read_state(tcb), ReadState::WouldBlock),
+        writable: !matches!(write_state(tcb, send_cap), WriteState::WouldBlock),
+        read_closed,
+        write_closed,
+        error: tcb.aborted.is_some(),
+    }
 }
 
 /// Count-based retransmit sweep. For each TCB with unacked data,
@@ -1148,14 +1146,7 @@ pub(super) fn check_retx(k: &mut Kernel) {
             // Handshake states have implicit in-flight (the SYN or
             // SYN-ACK). Data states use snd_una != snd_nxt.
             let handshake = matches!(tcb.state, TcpState::SynSent | TcpState::SynReceived);
-            let data = matches!(
-                tcb.state,
-                TcpState::Established
-                    | TcpState::CloseWait
-                    | TcpState::FinWait1
-                    | TcpState::Closing
-                    | TcpState::LastAck
-            ) && tcb.snd_una != tcb.snd_nxt;
+            let data = tcb.state.sends() && tcb.snd_una != tcb.snd_nxt;
             if handshake || data {
                 Some(fd)
             } else {
@@ -1196,6 +1187,51 @@ pub(super) fn check_retx(k: &mut Kernel) {
     for fd in abort {
         abort_timed_out(k, fd);
     }
+    probe_zero_windows(k, threshold);
+}
+
+/// Persist timer. A sender stalled on a zero window relies on the
+/// peer's window update, which can be lost. Every `threshold` egress
+/// passes, send a probe (`seq = snd_una - 1`) that the peer answers
+/// with an ACK carrying its current window. Unlike retransmits, probes
+/// never abort the connection — Linux keeps probing a live peer.
+fn probe_zero_windows(k: &mut Kernel, threshold: u32) {
+    let stalled: Vec<Fd> = k
+        .sockets
+        .iter()
+        .filter(|(_, st)| st.tcb.as_ref().is_some_and(Tcb::needs_window_probe))
+        .map(|(fd, _)| fd)
+        .collect();
+    for fd in stalled {
+        let tcb = k.sockets.get_mut(fd).unwrap().tcb.as_mut().unwrap();
+        tcb.egress_since_ack += 1;
+        if tcb.egress_since_ack < threshold {
+            continue;
+        }
+        tcb.egress_since_ack = 0;
+        let seq = tcb.snd_una.wrapping_sub(1);
+        emit_ack_at(k, fd, seq);
+    }
+}
+
+fn emit_ack_at(k: &mut Kernel, fd: Fd, seq: u32) {
+    let st = k.lookup(fd).unwrap();
+    let local = bound_endpoint(st);
+    let tcb = st.tcb.as_ref().unwrap();
+    let remote = tcb.peer;
+    let segment = TcpSegment {
+        src_port: local.port(),
+        dst_port: remote.port(),
+        seq,
+        ack: tcb.rcv_nxt,
+        flags: TcpFlags {
+            ack: true,
+            ..TcpFlags::default()
+        },
+        window: advertised_window(k.recv_buf_cap, tcb.recv_buf.len()),
+        payload: Bytes::new(),
+    };
+    emit(k, local, remote, segment);
 }
 
 /// Re-emit the SYN (client, `SynSent`) or SYN-ACK (server,
@@ -1246,17 +1282,8 @@ pub(super) fn segment_all(k: &mut Kernel) {
             s.tcb
                 .as_ref()
                 .map(|t| {
-                    let transmittable = matches!(
-                        t.state,
-                        TcpState::Established
-                            | TcpState::CloseWait
-                            | TcpState::FinWait1
-                            | TcpState::Closing
-                            | TcpState::LastAck
-                    );
                     let has_data = t.send_buf.len() > (t.snd_nxt.wrapping_sub(t.snd_una)) as usize;
-                    let fin_pending = t.fin_seq.map(|fs| t.snd_nxt == fs).unwrap_or(false);
-                    transmittable && (has_data || fin_pending)
+                    t.state.sends() && (has_data || t.fin_pending())
                 })
                 .unwrap_or(false)
         })
@@ -1282,7 +1309,7 @@ fn segment_one(k: &mut Kernel, fd: Fd) {
             let in_flight = tcb.snd_nxt.wrapping_sub(tcb.snd_una) as usize;
             let unsent = tcb.send_buf.len().saturating_sub(in_flight);
             let wnd_remaining = (tcb.snd_wnd as usize).saturating_sub(in_flight);
-            let fin_pending = tcb.fin_seq.map(|fs| tcb.snd_nxt == fs).unwrap_or(false);
+            let fin_pending = tcb.fin_pending();
 
             if unsent > 0 && wnd_remaining > 0 {
                 let n = unsent.min(mss).min(wnd_remaining);
@@ -1354,6 +1381,11 @@ fn bound_endpoint(st: &Socket) -> SocketAddr {
     SocketAddr::new(bind.local_addr, bind.local_port)
 }
 
+/// `a > b` in sequence space (RFC 1982 serial arithmetic).
+fn seq_gt(a: u32, b: u32) -> bool {
+    (a.wrapping_sub(b) as i32) > 0
+}
+
 fn advertised_window(recv_buf_cap: usize, recv_buf_len: usize) -> u16 {
     recv_buf_cap
         .saturating_sub(recv_buf_len)
@@ -1361,3 +1393,159 @@ fn advertised_window(recv_buf_cap: usize, recv_buf_len: usize) -> u16 {
 }
 
 const DEFAULT_WINDOW: u16 = 65535;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kernel::KernelConfig;
+    use std::task::Waker;
+    use tokio_test::{assert_pending, assert_ready_ok, task};
+
+    /// Complete a handshake with a peer whose packets the test controls.
+    fn connected(cfg: KernelConfig) -> (Kernel, Fd, Packet) {
+        let mut kernel = Kernel::with_config(cfg);
+        kernel.add_address("192.0.2.1".parse().unwrap());
+        let peer = "192.0.2.2:9000".parse().unwrap();
+        let fd = kernel.open(Domain::Inet, Type::Stream);
+        let cx = &mut Context::from_waker(Waker::noop());
+        assert_pending!(kernel.poll_connect(fd, cx, &Addr::Inet(peer)));
+        let mut packets = Vec::new();
+        kernel.egress(&mut packets);
+        let syn = packets.pop().unwrap();
+        let Transport::Tcp(syn) = syn.payload else {
+            panic!("expected SYN");
+        };
+        let mut reply = Packet {
+            src: peer.ip(),
+            dst: "192.0.2.1".parse().unwrap(),
+            ttl: 64,
+            payload: Transport::Tcp(TcpSegment {
+                src_port: syn.dst_port,
+                dst_port: syn.src_port,
+                seq: 100,
+                ack: syn.seq.wrapping_add(1),
+                flags: TcpFlags {
+                    syn: true,
+                    ack: true,
+                    ..TcpFlags::default()
+                },
+                window: 1,
+                payload: Bytes::new(),
+            }),
+        };
+        kernel.deliver(reply.clone());
+        assert_ready_ok!(kernel.poll_connect(fd, cx, &Addr::Inet(peer)));
+        kernel.egress(&mut packets);
+        let Transport::Tcp(segment) = &mut reply.payload else {
+            unreachable!();
+        };
+        segment.seq += 1;
+        segment.flags.syn = false;
+        (kernel, fd, reply)
+    }
+
+    #[test]
+    fn reopened_window_has_a_full_retransmission_interval() {
+        let threshold = 4;
+        let cfg = KernelConfig::default()
+            .send_buf_cap(1)
+            .retx_threshold(threshold);
+        let (mut kernel, fd, mut reply) = connected(cfg);
+        let cx = &mut Context::from_waker(Waker::noop());
+        assert_eq!(assert_ready_ok!(kernel.poll_send(fd, cx, b"x")), 1);
+        let mut packets = Vec::new();
+        kernel.egress(&mut packets);
+        assert_eq!(packets.len(), 1);
+        packets.clear();
+        let Transport::Tcp(segment) = &mut reply.payload else {
+            unreachable!();
+        };
+        segment.ack += 1;
+        segment.window = 0;
+        kernel.deliver(reply.clone());
+        assert_eq!(assert_ready_ok!(kernel.poll_send(fd, cx, b"y")), 1);
+        for _ in 0..threshold - 1 {
+            kernel.egress(&mut packets);
+        }
+        assert!(packets.is_empty());
+
+        let mut writer = task::spawn(());
+        writer.enter(|cx, _| assert_pending!(kernel.poll_send(fd, cx, b"z")));
+        let Transport::Tcp(segment) = &mut reply.payload else {
+            unreachable!();
+        };
+        segment.window = 1;
+        kernel.deliver(reply.clone());
+        assert!(
+            !writer.is_woken(),
+            "window updates do not free send buffer space"
+        );
+        assert!(!kernel.readiness(fd).unwrap().writable);
+
+        kernel.egress(&mut packets);
+        assert_eq!(packets.len(), 1);
+        let sent = packets.pop().unwrap();
+        for _ in 0..threshold - 1 {
+            kernel.egress(&mut packets);
+            assert!(
+                packets.is_empty(),
+                "persist counter caused an early retransmit"
+            );
+        }
+        kernel.egress(&mut packets);
+        assert_eq!(packets, [sent]);
+
+        let Transport::Tcp(segment) = &mut reply.payload else {
+            unreachable!();
+        };
+        segment.ack += 1;
+        kernel.deliver(reply);
+        assert!(writer.is_woken());
+        assert!(kernel.readiness(fd).unwrap().writable);
+    }
+
+    #[test]
+    fn late_reset_preserves_data_on_a_closed_connection() {
+        // Reading the 8-byte reply frees half the buffer, which would
+        // advertise a window update if reads after FIN still sent one.
+        let (mut kernel, fd, mut reply) = connected(KernelConfig::default().recv_buf_cap(16));
+        let cx = &mut Context::from_waker(Waker::noop());
+        assert_ready_ok!(kernel.poll_shutdown_write(fd, cx));
+        kernel.egress(&mut Vec::new());
+        let Transport::Tcp(segment) = &mut reply.payload else {
+            unreachable!();
+        };
+        segment.ack += 1;
+        segment.flags.fin = true;
+        segment.payload = Bytes::from_static(b"response");
+        kernel.deliver(reply.clone());
+        assert_eq!(
+            kernel.lookup(fd).unwrap().tcb.as_ref().unwrap().state,
+            TcpState::Closed
+        );
+        kernel.egress(&mut Vec::new());
+
+        let Transport::Tcp(segment) = &mut reply.payload else {
+            unreachable!();
+        };
+        segment.flags = TcpFlags {
+            rst: true,
+            ..TcpFlags::default()
+        };
+        segment.seq += 9;
+        segment.payload = Bytes::new();
+        kernel.deliver(reply);
+
+        let mut buf = [0; 8];
+        assert_eq!(assert_ready_ok!(kernel.poll_recv(fd, cx, &mut buf)), 8);
+        assert_eq!(&buf, b"response");
+        assert_eq!(assert_ready_ok!(kernel.poll_recv(fd, cx, &mut buf)), 0);
+        assert!(!kernel.readiness(fd).unwrap().error);
+        let mut packets = Vec::new();
+        kernel.egress(&mut packets);
+        assert!(
+            packets.is_empty(),
+            "reads after FIN must not update the window"
+        );
+    }
+}

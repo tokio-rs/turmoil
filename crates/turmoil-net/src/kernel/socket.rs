@@ -204,6 +204,15 @@ pub enum TcpState {
     Closed,
 }
 
+impl TcpState {
+    pub fn sends(self) -> bool {
+        matches!(
+            self,
+            Self::Established | Self::CloseWait | Self::FinWait1 | Self::Closing | Self::LastAck
+        )
+    }
+}
+
 /// TCP control block. Present on a socket once it's paired with a peer
 /// (either via `connect` or `accept`). Mirrors the subset of fields a
 /// real TCB needs for the pieces we model today; close-state
@@ -243,16 +252,9 @@ pub struct Tcb {
     /// Sequence number occupied by our FIN — ACK of `fin_seq + 1`
     /// confirms the peer received it. `None` until we emit FIN.
     pub fin_seq: Option<u32>,
-    /// Connection was aborted by a RST (sent or received). Further ops
-    /// return `ConnectionReset`; distinguishes the error from a clean
-    /// `Closed` transition.
-    pub reset: bool,
-    /// Connection was aborted by retransmit exhaustion. Further ops
-    /// return `TimedOut`, matching Linux's `ETIMEDOUT` from
-    /// `tcp_retries2`. Distinct from `reset` because retx exhaustion
-    /// doesn't send a RST (it can't — the fabric is dropping our
-    /// traffic), it just fails locally.
-    pub timed_out: bool,
+    /// Error from a reset or retransmit exhaustion. A reset after peer
+    /// FIN reports `BrokenPipe` on writes while reads drain to EOF.
+    pub aborted: Option<std::io::ErrorKind>,
     /// Egress passes observed since `snd_una` last advanced. When it
     /// crosses the retx threshold we rewind `snd_nxt = snd_una` and
     /// re-emit (go-back-N). Count-based rather than time-based so the
@@ -262,6 +264,19 @@ pub struct Tcb {
     /// any ACK that advances `snd_una`. When it hits the max the
     /// connection is aborted with `TimedOut`.
     pub retx_attempts: u32,
+}
+
+impl Tcb {
+    pub fn fin_pending(&self) -> bool {
+        self.fin_seq == Some(self.snd_nxt)
+    }
+
+    pub fn needs_window_probe(&self) -> bool {
+        self.state.sends()
+            && self.snd_wnd == 0
+            && self.snd_una == self.snd_nxt
+            && (!self.send_buf.is_empty() || self.fin_pending())
+    }
 }
 
 /// Listener state. Attached to a socket by `listen(2)`.
