@@ -1,0 +1,12 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+symlink: Ok(())
+symlink_metadata: Ok("link 777 x1")
+read_link: Ok("nowhere")
+the names in the directory: Ok(["link"])
+metadata: Err(NotFound/ENOENT)
+try_exists: Ok(false)
+canonicalize: Err(NotFound/ENOENT)
+open: Err(NotFound/ENOENT)
+read: Err(NotFound/ENOENT)
+metadata below it: Err(NotFound/ENOENT)

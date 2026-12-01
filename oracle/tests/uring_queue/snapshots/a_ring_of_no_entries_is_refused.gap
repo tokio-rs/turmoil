@@ -1,0 +1,5 @@
+# setup-error-has-no-errno: the kernel refuses a ring of no entries with EINVAL; turmoil's error is made of the kind InvalidInput and has no OS error number (crates/turmoil-io-uring/src/lib.rs:180)
+- asked for none: Err(InvalidInput/EINVAL)
+- of a builder: Err(InvalidInput/EINVAL)
++ asked for none: Err(InvalidInput)
++ of a builder: Err(InvalidInput)

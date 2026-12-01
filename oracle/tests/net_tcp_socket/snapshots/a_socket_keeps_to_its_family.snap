@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a508653f7efd033c
+IPv4 binds IPv6: Err(Uncategorized/EAFNOSUPPORT)
+IPv6 binds IPv4: Err(InvalidInput)
+IPv4 connects to IPv6: Err(Uncategorized/EAFNOSUPPORT)
+IPv6 connects to IPv4: Err(InvalidInput)

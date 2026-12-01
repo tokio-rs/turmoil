@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 55e8ac6f0e3d8c3d
+pushes: [Ok(()), Ok(()), Err("submission queue is full")]
+entries, empty, full: (2, false, true)
+submit: Ok(2)
+a push then: Ok(())
+submit again: Ok(1)
+what completed: [1, 2, 4]

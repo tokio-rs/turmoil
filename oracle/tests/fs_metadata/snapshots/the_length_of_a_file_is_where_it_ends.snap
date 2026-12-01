@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+a new file: Ok(0)
+five bytes written: Ok(5)
+len and size by the handle: (5, 5)
+cut to two bytes: Ok(2)
+made a mebibyte long: Ok(1048576)
+five bytes appended: Ok(1048581)
+written over with nothing: Ok(0)

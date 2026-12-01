@@ -1,0 +1,29 @@
+[package]
+name = "turmoil-oracle"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Oracle tests: turmoil's simulated tokio::net, tokio::fs and io_uring against the real ones"
+
+[features]
+default = []
+# The suites of the filesystem and of io_uring need the unstable features
+# of `turmoil`. They are opt-in, so that building the workspace does not
+# turn those features on for every other crate in it.
+fs = ["dep:turmoil", "turmoil/unstable-fs"]
+io-uring = ["fs", "turmoil/unstable-io_uring", "dep:io-uring"]
+
+[dependencies]
+libc = "0.2"
+tempfile = "3"
+tokio = { version = "1.32", features = ["fs", "io-util", "macros", "net", "rt", "sync", "time"] }
+turmoil = { path = "../crates/turmoil", optional = true }
+turmoil-net = { path = "../crates/turmoil-net" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+io-uring = { version = "0.7", optional = true }
+
+[dev-dependencies]
+# For a case to poll a future by hand.
+tokio-test = "0.4"

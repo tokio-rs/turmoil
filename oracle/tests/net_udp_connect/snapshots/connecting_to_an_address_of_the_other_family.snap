@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases bd481f8ef6fdfcf5
+a v4 socket, to a v6 address: Err(Uncategorized/EAFNOSUPPORT)
+the v4 socket, of its peer: Err(NotConnected)
+a v6 socket, to a v4 address: Err(Uncategorized/EAFNOSUPPORT)
+the v6 socket, of its peer: Err(NotConnected)

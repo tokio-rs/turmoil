@@ -1,0 +1,5 @@
+# no-route-error-kind: Linux has no route from a host with only a loopback to an address beyond it and says NetworkUnreachable; turmoil sends what is not for the loopback out of the link, where the datagram of a socket bound to an address is lost with an Ok, and for a socket at the wildcard looks for a source address on the link, finds none and says AddrNotAvailable (crates/turmoil-net/src/kernel/udp.rs:98, crates/turmoil-net/src/kernel/udp.rs:109)
+- from an address: Err(NetworkUnreachable)
+- from the wildcard: Err(NetworkUnreachable)
++ from an address: Ok(5)
++ from the wildcard: Err(AddrNotAvailable)

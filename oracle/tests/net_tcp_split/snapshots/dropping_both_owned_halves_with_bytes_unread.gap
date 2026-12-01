@@ -1,0 +1,6 @@
+# reset-discards-unsent: real has sent the bytes of a write and the FIN of the write half's drop by the time the close of a stream with unread data sends its reset, so the peer reads both, and its write then finds a broken pipe, which is all a reset after a FIN comes to; turmoil sends nothing before its next tick and removes a socket closed with unread data at once, with all it had yet to send, so the peer gets the reset alone, for its read and (sticky-reset) for its write again (crates/turmoil-net/src/kernel/tcp.rs:556)
+  write: Ok(())
+- the peer reads to the end: Ok(b"goodbye")
+- the peer writes: Err(BrokenPipe)
++ the peer reads to the end: Err(ConnectionReset)
++ the peer writes: Err(ConnectionReset)

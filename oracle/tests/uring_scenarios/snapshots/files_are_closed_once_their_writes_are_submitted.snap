@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 273ff98e6f800749
+submitted, a write for each file: 3
+the writes, with their files closed: [3, 3, 5]
+the files: [Ok(b"one"), Ok(b"two"), Ok(b"three")]

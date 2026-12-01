@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+read a line: Ok("one\n")
+what the reader holds beyond it: b"two\n"
+the cursor of the file: Ok(8)
+the rest, read from the file: Ok(b"three\nfour\n")
+rewind: Ok(0)
+read the line again: Ok(4)
+the cursor of the reader: Ok(4)
+the rest, read from the file then: Ok(b"two\nthree\nfour\n")

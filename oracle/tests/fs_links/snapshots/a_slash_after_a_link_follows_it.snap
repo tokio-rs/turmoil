@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+symlink_metadata to a directory: Ok("dir 755")
+symlink_metadata to a file: Err(NotADirectory/ENOTDIR)
+read_link to a directory: Err(InvalidInput/EINVAL)
+read_link to a file: Err(NotADirectory/ENOTDIR)
+hard_link to a directory: Err(PermissionDenied/EPERM)
+hard_link to a file: Err(NotADirectory/ENOTDIR)
+remove_file to a directory: Err(NotADirectory/ENOTDIR)
+remove_dir to a directory: Err(NotADirectory/ENOTDIR)
+what is left: ["dir/ 755", "file 644 x1 b\"hello\"", "to_dir -> dir", "to_file -> file"]

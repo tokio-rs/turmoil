@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+write in place: Err(PermissionDenied/EACCES)
+the file: Ok("the old settings")
+save: Ok(())
+what is left: ["settings 644 x1 b\"the new settings\""]

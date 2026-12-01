@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a9c98284338bf296
+poll_recv: Pending
+poll_send: Ready(Ok(5))
+woken once it was refused: false
+poll_recv again: Pending
+try_recv_buf: Err(WouldBlock)
+try_peek_sender: Err(WouldBlock)
+the next poll_send: Ready(Err(ConnectionRefused))
+the poll_send after: Ready(Ok(5))

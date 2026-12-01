@@ -1,0 +1,4 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 069e42b919878251
+what the server and the client read: Ok((b"ping", b"pong!"))
+copied each way: Ok((4, 5))

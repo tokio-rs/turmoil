@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases b9d3b33d36d68488
+write a megabyte past the end: 3
+the length of the file: Ok(1048584)
+read into the hole, and out of it: [8, 8]
+what they read: (b"rt\x00\x00\x00\x00\x00\x00", b"\x00\x00\x00\x00\x00end")
+the file: Ok(<1048584 bytes, fnv 2448e887cba7a6cc>)

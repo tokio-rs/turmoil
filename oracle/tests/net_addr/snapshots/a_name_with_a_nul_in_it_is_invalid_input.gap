@@ -1,0 +1,5 @@
+# nul-in-name: real refuses a name with a NUL in it as InvalidInput before it asks the resolver, and turmoil looks it up like any other name and fails it with NotFound (crates/turmoil-net/src/shim/tokio/net/addr.rs:26)
+- &str: Err(InvalidInput)
+- (&str, u16): Err(InvalidInput)
++ &str: Err(NotFound)
++ (&str, u16): Err(NotFound)

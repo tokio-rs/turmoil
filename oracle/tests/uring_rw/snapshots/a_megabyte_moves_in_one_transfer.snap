@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases b9d3b33d36d68488
+write: 1048581
+read into two megabytes: 1048581
+it read what was written: true
+read half a megabyte at 250000: 524288
+it read that part: true
+the file: Ok(<1048581 bytes, fnv 8bf84fc9b3d7676b>)

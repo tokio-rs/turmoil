@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 73a5286f49d72a79
+write: Ok(2)
+flush: Err(Uncategorized/EBADF)
+flush again: Ok(())
+what is left: ["dir/ 755", "dir/file 644 x1 b\"0123456789\""]

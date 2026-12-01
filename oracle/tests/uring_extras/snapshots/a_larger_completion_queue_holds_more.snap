@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases d6ccab4eae8776b5
+completions, after eight nops: 8
+held back: false
+completions, after two more: 8
+held back then: true
+taken: [1, 2, 3, 4, 5, 6, 7, 8]
+a submit of nothing: Ok(0)
+taken then: [9, 10]

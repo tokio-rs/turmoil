@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a5c96281c68de70c
+sent: Ok(())
+the peer reads to the end: Ok(4194304)
+what it read is what was sent: true

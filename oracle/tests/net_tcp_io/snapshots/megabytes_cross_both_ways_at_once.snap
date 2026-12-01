@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 069e42b919878251
+the client writes 4 MiB: Ok(())
+the server writes 3 MiB: Ok(())
+the server reads: Ok(<4194304 bytes, fnv 660f74b288f21f02>)
+the client reads: Ok(<3145728 bytes, fnv 63b37e91f74d82b9>)

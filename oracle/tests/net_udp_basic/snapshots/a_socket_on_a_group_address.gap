@@ -1,0 +1,5 @@
+# v6-link-local-needs-no-scope: Linux refuses to bind an address of IPv6 that is local to a link, a group included, unless it names the link, with EINVAL; turmoil's bind takes any group address for a datagram socket and looks at no scope (crates/turmoil-net/src/kernel/mod.rs:303)
+  224.0.0.1: Ok(224.0.0.1)
+  ff05::1: Ok(ff05::1)
+- ff02::1: Err(InvalidInput)
++ ff02::1: Ok(ff02::1)

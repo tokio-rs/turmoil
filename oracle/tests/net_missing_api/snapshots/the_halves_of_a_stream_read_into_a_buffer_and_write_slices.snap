@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a9c98284338bf296
+a borrowed half reads: Ok(5)
+a borrowed half writes: Ok(5)
+an owned half reads: Ok(6)
+an owned half writes: Ok(5)
+what the halves read: b"hello world"
+what the halves wrote: Ok(b"hellohello")

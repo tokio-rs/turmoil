@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 41b090ad525c99c6
+write: Ok(())
+read: Ok(b"hello")
+canonicalize: Ok("<root>/dir/file")
+write by a byte more: Err(InvalidFilename/ENAMETOOLONG)
+read by a byte more: Err(InvalidFilename/ENAMETOOLONG)
+create_dir: Ok(())
+create_dir by a byte more: Err(InvalidFilename/ENAMETOOLONG)
+what is left: ["dir/ 755", "dir/file 644 x1 b\"hello\"", "dir/sub/ 755"]

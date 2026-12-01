@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases d4ec94d332f5b803
+a write: [5]
+a read: [5]
+an fsync: [0]
+a cancel of nothing: [-ENOENT]
+a read of no descriptor: [-EBADF]
+what was read: b"hello"

@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases d07757f2a3f02f3d
+file: (true, true, true)
+link: (true, true, false)
+sub: (true, true, true)
+twin: (true, true, true)
+the two names of the file share one: true
+the link shares that of the file: false
+the directory shares that of the file: false

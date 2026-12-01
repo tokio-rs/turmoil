@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a9c98284338bf296
+its addresses: (Ok(127.0.0.1:<p1>), Ok(127.0.0.1:<p2>))
+as std: (Ok(127.0.0.1:<p1>), Ok(127.0.0.1:<p2>))
+a read with nothing sent: Err(WouldBlock)
+a read once it has arrived: Ok(b"hello")
+a write: Ok(())
+back from std: (Ok(127.0.0.1:<p1>), Ok(127.0.0.1:<p2>))
+a read: Ok(b"again")
+the peer reads: Ok(b"world")

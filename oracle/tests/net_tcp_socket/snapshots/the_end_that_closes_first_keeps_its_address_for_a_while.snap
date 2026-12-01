@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a508653f7efd033c
+a socket binds it: Err(AddrInUse)
+one that set reuseaddr binds it: Ok(())
+and listens: Ok(())
+a socket binds it, when the peer closed first: Ok(())

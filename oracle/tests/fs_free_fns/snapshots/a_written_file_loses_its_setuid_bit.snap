@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases f854dccdfc0578b1
+copy: Ok(5)
+the two files: ["from 4755 x1 b\"hello\"", "to 755 x1 b\"hello\""]
+write: Ok(())
+the two files then: ["from 755 x1 b\"written\"", "to 755 x1 b\"hello\""]

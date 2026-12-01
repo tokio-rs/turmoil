@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases ef69bf8a1ad0c954
+write ab at the position: 2
+std writes XYZ at 12: Ok(())
+write cd at the position: 2
+position: Ok(17)
+the file: Ok(b"0123456789abXYZcd")
+std truncates the file to 4: Ok(())
+write ef at the position: 2
+position after that: Ok(6)
+the file in the end: Ok(b"0123ef")

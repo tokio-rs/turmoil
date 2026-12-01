@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases f854dccdfc0578b1
+write: Err(PermissionDenied/EACCES)
+copy onto it: Err(PermissionDenied/EACCES)
+copy from it: Ok(5)
+copy onto its copy: Err(PermissionDenied/EACCES)
+what is left: ["copy 444 x1 b\"hello\"", "file 444 x1 b\"hello\"", "other 644 x1 b\"other\""]

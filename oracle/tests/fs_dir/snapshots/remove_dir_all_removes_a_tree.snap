@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases d07757f2a3f02f3d
+what there is: ["beside/ 755", "beside/file 644 x2 b\"kept\"", "top/ 755", "top/a/ 755", "top/a/b/ 755", "top/a/b/file 644 x1 b\"gone\"", "top/a/out -> ../../beside", "top/a/twin 644 x2 b\"kept\"", "top/file 644 x1 b\"gone\"", "top/link -> ../beside/file"]
+remove_dir_all: Ok(())
+again: Err(NotFound/ENOENT)
+what is left: ["beside/ 755", "beside/file 644 x1 b\"kept\""]

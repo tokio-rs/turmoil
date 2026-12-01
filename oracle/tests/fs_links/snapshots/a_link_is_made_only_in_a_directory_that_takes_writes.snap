@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+symlink in it: Err(PermissionDenied/EACCES)
+hard_link into it: Err(PermissionDenied/EACCES)
+hard_link out of it: Ok(())
+what is left: ["closed/ 755", "closed/inside 644 x2 b\"inside\"", "file 644 x1 b\"hello\"", "out 644 x2 b\"inside\""]

@@ -1,0 +1,6 @@
+# seek-position-not-cached: with no seek under way tokio's poll_complete returns the position where the last seek ended, which the reads since have not moved, a value that tokio documents as unspecified once a read or a write has moved the cursor; the shim asks for the cursor as it is, which that contract allows and tokio's AsyncSeek for io::Cursor does too (crates/turmoil-fs/src/shim/tokio/fs/mod.rs:497)
+  seek: Ok(2)
+  read four bytes: Ok(b"2345")
+- poll_complete: Ok(2)
++ poll_complete: Ok(6)
+  stream_position: Ok(6)

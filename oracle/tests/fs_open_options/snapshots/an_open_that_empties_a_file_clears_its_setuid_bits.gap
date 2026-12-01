@@ -1,0 +1,5 @@
+# setuid-survives-write: Linux clears the setuid and setgid bits of a file that one who is not root opens with O_TRUNC, as it does when the file is written; the shim empties the file, stamps its times and leaves its mode as it was (crates/turmoil-fs/src/tree.rs:1212)
+  made with mode 6755: Ok(106755)
+  opened to write: Ok(106755)
+- opened to be emptied: Ok(100755)
++ opened to be emptied: Ok(106755)

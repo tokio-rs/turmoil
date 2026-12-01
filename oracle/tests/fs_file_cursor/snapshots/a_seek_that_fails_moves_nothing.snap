@@ -1,0 +1,12 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 414c98b24a1534b8
+seek to 3: Ok(3)
+four back from there: Err(InvalidInput/EINVAL)
+eleven back from the end: Err(InvalidInput/EINVAL)
+as far back as an offset goes: Err(InvalidInput/EINVAL)
+as far on as an offset goes: Err(InvalidInput/EINVAL)
+as far on from the end: Err(InvalidInput/EINVAL)
+to one past the greatest offset: Err(InvalidInput/EINVAL)
+to the greatest number: Err(InvalidInput/EINVAL)
+the cursor: Ok(3)
+read two bytes: Ok(b"34")

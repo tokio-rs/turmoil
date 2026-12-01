@@ -1,0 +1,17 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+put a record: Ok(())
+put a record: Ok(())
+put a record: Ok(())
+put a record: Ok(())
+how many the table holds: Ok(4)
+get a record: Ok(b"record 3")
+get a record: Ok(b"record 0")
+get a record: Ok(b"record 2")
+get the second: Ok(b"record 1")
+step back over it: Ok(8)
+write it again: Ok(())
+read the one after it: Ok(b"record 2")
+get one past the last: Err(UnexpectedEof)
+flush: Ok(())
+the table: Ok(b"record 0RECORD 1record 2record 3")

@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+the link: Ok("link 777 x1")
+read, the file at 000: Err(PermissionDenied/EACCES)
+read, its directory at 600: Err(PermissionDenied/EACCES)
+metadata: Err(PermissionDenied/EACCES)
+try_exists: Err(PermissionDenied/EACCES)
+canonicalize: Err(PermissionDenied/EACCES)
+symlink_metadata: Ok("link 777 x1")
+read_link: Ok("dir/file")

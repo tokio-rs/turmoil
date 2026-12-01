@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases ad6b48eea00aabd0
+the sender: 127.0.0.1:<p1>
+into four bytes: Ok((b"0123", 127.0.0.1:<p1>))
+into none: Ok((0, 127.0.0.1:<p1>))
+the next: Ok((b"xy", 127.0.0.1:<p1>))

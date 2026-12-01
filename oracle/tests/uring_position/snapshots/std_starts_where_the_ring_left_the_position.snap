@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases ef69bf8a1ad0c954
+the ring reads 2: (2, b"01")
+std reads 2: Ok(b"23")
+the ring writes ab: 2
+std writes cd: Ok(())
+the ring reads 1: (1, b"8")
+std seeks 2 back: Ok(7)
+std reads 3: Ok(b"d89")
+the file: Ok(b"0123abcd89")

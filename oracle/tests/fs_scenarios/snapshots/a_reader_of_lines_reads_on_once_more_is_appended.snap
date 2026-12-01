@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+the line that is there: Ok(Some("one"))
+at the end: Ok(None)
+at the end still: Ok(None)
+once two lines are appended: Ok(Some("two"))
+the second of them: Ok(Some("three"))
+at the new end: Ok(None)
+once half a line is appended: Ok(Some("fo"))
+once the other half is: Ok(Some("ur"))

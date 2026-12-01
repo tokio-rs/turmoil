@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 2a206a35093593bd
+the listener: Ok([::1]:<p1>)
+connect: Ok(())
+the client, of itself: Ok([::1]:<p2>)
+the client, of its peer: Ok([::1]:<p1>)
+the server, of itself: Ok([::1]:<p1>)
+the server, of its peer: Ok([::1]:<p2>)
+the listener, of who it accepted: [::1]:<p2>

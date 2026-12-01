@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 83f96c75adc24740
+the length: Ok(3)
+read: Err(Uncategorized/EBADF)
+write: Err(Uncategorized/EBADF)
+the file: Ok(b"old")
+to-file, not followed, is a symlink: Ok(true)

@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+moved by a read: false
+by an open to write: false
+by a write of nothing: false
+by sync_all: false
+by set_times with no time: false
+by set_permissions: false
+by a hard link to it: false
+by the removal of a name: false
+by a rename: false

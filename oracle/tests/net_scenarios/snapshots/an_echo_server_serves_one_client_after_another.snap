@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases b09c8bcaa3f776fc
+echo: Ok(b"one")
+once the client is done: Ok(0)
+echo: Ok(b"two")
+once the client is done: Ok(0)
+echo: Ok(b"three")
+once the client is done: Ok(0)
+the server echoed: [Ok(3), Ok(3), Ok(5)]

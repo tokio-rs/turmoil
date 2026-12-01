@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+leave room for the header: Ok(())
+where the body ends: Ok(25)
+seek to the header: Ok(0)
+write the length of the body: Ok(())
+seek to the end: Ok(25)
+flush: Ok(())
+the file: Ok(b"\x00\x00\x00\x15a body in three parts")

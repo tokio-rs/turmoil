@@ -1,0 +1,4 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases b09c8bcaa3f776fc
+the response: Ok(<1048576 bytes, fnv 4c568eccaeaf6c44>)
+the server: Ok(())

@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 2a206a35093593bd
+the same address: Err(AddrInUse)
+the wildcard address: Err(AddrInUse)
+another address: Ok(())
+the loopback of IPv6: Ok(())
+the same address, for UDP: Ok(())
+the same address, with the first dropped: Ok(())

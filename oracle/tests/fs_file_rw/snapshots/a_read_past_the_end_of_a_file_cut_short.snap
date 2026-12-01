@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 9f46f3c88e7046ad
+read eight bytes: Ok(8)
+read past the new end: Ok(0)
+read once it is longer: Ok(b"ijkl")

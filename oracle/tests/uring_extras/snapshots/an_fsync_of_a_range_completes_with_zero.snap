@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases d6ccab4eae8776b5
+in the file, across its end, and past it: [0, 0, 0]
+flagged DATASYNC: 0
+the file: Ok(b"0123456789")

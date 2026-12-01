@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases ad6b48eea00aabd0
+an address: 127.0.0.1:<p1>
+the wildcard, on its port: Err(AddrInUse)
+the wildcard: 0.0.0.0:<p2>
+an address, on its port: Err(AddrInUse)

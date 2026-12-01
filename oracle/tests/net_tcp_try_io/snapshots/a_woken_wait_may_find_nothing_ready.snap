@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a5c96281c68de70c
+before anything is sent: Pending
+woken: true
+try_read: Ok(b"hello")
+try_read, again: Err(WouldBlock)
+once the bytes are taken: Ready(Ok(EMPTY))

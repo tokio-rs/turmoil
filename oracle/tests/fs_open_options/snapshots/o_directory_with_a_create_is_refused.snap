@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 83f96c75adc24740
+dir: Err(InvalidInput/EINVAL)
+file: Err(InvalidInput/EINVAL)
+missing: Err(InvalidInput/EINVAL)
+missing, with create_new: Err(InvalidInput/EINVAL)
+what is left: ["dir/ 755", "file 644 x1 b\"old\""]

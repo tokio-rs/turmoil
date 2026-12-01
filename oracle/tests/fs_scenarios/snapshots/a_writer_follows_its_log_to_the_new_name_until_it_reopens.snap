@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+rotate: [Err(NotFound/ENOENT), Ok(())]
+write through the log that was open: Ok(())
+the logs: ["app.log.1 644 x1 b\"before the rotation\\nafter the rotation\\n\""]
+write once the path is opened again: Ok(())
+the logs then: ["app.log 644 x1 b\"in the new log\\n\"", "app.log.1 644 x1 b\"before the rotation\\nafter the rotation\\n\""]

@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a9c98284338bf296
+with nothing to read: Err(WouldBlock)
+the closure ran: false
+once a byte has arrived: Ok("ran")
+read the byte: Ok(b"x")
+a closure that would block: Err(WouldBlock)
+the closure ran: true
+after that: Err(WouldBlock)
+the closure ran: false
+once another byte has arrived: Ok("ran")

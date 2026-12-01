@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+set_permissions: Ok(())
+the file: Ok("file 600 x1 of 5 bytes")
+the link: Ok("link 777 x1")
+through a link to nothing: Err(NotFound/ENOENT)
+that link: Ok("link 777 x1")

@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 9f46f3c88e7046ad
+read: Ok(b"0123")
+write: Ok(())
+read on: Ok(b"6789")
+flush: Ok(())
+the file: Ok(b"0123XY6789")

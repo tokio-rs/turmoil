@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases f854dccdfc0578b1
+an empty file: Ok(0)
+a big file: Ok(3145729)
+its copy is what was written: true
+what is left: ["big 644 x1 <3145729 bytes, fnv c3bdabfd63c4fe5b>", "big-copy 644 x1 <3145729 bytes, fnv c3bdabfd63c4fe5b>", "empty 644 x1 b\"\"", "empty-copy 644 x1 b\"\""]

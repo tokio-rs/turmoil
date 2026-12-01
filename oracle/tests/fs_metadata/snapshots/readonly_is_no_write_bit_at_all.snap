@@ -1,0 +1,14 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+readonly at 644: false
+readonly at 444: true
+readonly at 555: true
+readonly at 200: false
+readonly at 020: false
+readonly at 002: false
+readonly at 000: true
+640 with set_readonly(true): 100440
+set on the file: (Ok(()), Ok(100440))
+then with set_readonly(false): 100662
+that set on the file: (Ok(()), Ok(100662))
+then with set_mode(600): 600

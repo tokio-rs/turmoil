@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 2a206a35093593bd
+with nobody connecting: Pending
+a client: Ok(127.0.0.1:<p1>)
+woken: true
+polled again: Ready(Ok(127.0.0.1:<p1>))
+and once more: Pending

@@ -1,0 +1,14 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 41b090ad525c99c6
+write: Ok(())
+read: Ok(b"hello")
+create_dir: Ok(())
+rename: Ok(())
+symlink: Ok(())
+read_link: Ok(b"\xff\xfe/\x80")
+read by the link: Ok(b"hello")
+canonicalize, below the scratch directory: Ok(Some(b"\xff\xfe/\x80"))
+the names: Ok([b"l\xe9", b"\xff\xfe"])
+the names in the directory: Ok([b"\x80"])
+the name is text: false
+metadata of the entry: Ok("a file")

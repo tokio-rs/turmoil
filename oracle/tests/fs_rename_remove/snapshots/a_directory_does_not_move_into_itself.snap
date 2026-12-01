@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3de8afb934412e2a
+to a name in it: Err(InvalidInput/EINVAL)
+to a name deeper in it: Err(InvalidInput/EINVAL)
+onto a directory in it: Err(InvalidInput/EINVAL)
+onto a file in it: Err(InvalidInput/EINVAL)
+what is left: ["dir/ 755", "dir/file 644 x1 b\"file\"", "dir/sub/ 755"]

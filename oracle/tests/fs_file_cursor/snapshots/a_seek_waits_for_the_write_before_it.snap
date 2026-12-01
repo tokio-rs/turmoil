@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 414c98b24a1534b8
+write: Ok(())
+the cursor: Ok(5)
+write more: Ok(())
+seek to the end: Ok(12)
+write again: Ok(())
+rewind: Ok(0)
+read: Ok(b"hello, world!")

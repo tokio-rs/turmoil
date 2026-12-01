@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases d07757f2a3f02f3d
+create_dir: Ok(())
+its mode: Ok(40755)
+what it holds: Ok([])
+one in it: Ok(())
+with a slash after the name: Ok(())
+what is left: ["dir/ 755", "dir/below/ 755", "other/ 755"]

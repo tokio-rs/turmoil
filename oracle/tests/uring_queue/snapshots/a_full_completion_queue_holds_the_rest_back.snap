@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 55e8ac6f0e3d8c3d
+submits: [Ok(2), Ok(2), Ok(2)]
+completions in the queue: 4
+a submit of nothing: Ok(0)
+completions in the queue then: 2
+what completed: [1, 2, 3, 4, 5, 6]

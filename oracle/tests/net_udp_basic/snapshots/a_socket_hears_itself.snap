@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases ad6b48eea00aabd0
+bound: 127.0.0.1:<p1>
+send_to: Ok(5)
+received: Ok((b"hello", 127.0.0.1:<p1>))

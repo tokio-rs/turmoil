@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 73a5286f49d72a79
+the first writes: Ok(())
+the first flushes: Ok(())
+the length, by the second: Ok(5)
+the second reads: Ok(b"hello")
+the second writes: Ok(())
+the second flushes: Ok(())
+the length, by the first: Ok(12)
+the first reads: Ok(b", world")

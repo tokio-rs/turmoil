@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a508653f7efd033c
+the listener: 127.0.0.1:<p1>
+a socket binds beside it: Ok(())
+the stream, of itself: Ok(127.0.0.1:<p1>)
+another listener, of who it accepted: 127.0.0.1:<p1>

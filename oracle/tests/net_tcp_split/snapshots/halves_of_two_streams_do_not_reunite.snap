@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases c18880175a3742d5
+reunite, by the read half: Err("tried to reunite halves that are not from the same socket")
+reunite, by the write half: Err("tried to reunite halves that are not from the same socket")
+the write half then writes: Ok(())
+and its peer reads: Ok(b"intact")
+the read half then reads: Ok(b"so am I")

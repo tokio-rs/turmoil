@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a5c96281c68de70c
+ready: Ready(Ok(READABLE | READ_CLOSED))
+try_read: Ok(b"bye")
+try_read, at the end: Ok(0)
+try_read, again: Ok(0)
+try_read_vectored: Ok(0)
+readable: Ready(Ok(()))
+poll_read_ready: Ready(Ok(()))

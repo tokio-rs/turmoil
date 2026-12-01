@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 73a5286f49d72a79
+is a directory: true
+is a file: false
+mode: 40755
+rename: Ok(())
+one directory: true
+set_permissions: Ok(())
+mode then: Ok(40700)
+what is left: ["moved/ 700"]

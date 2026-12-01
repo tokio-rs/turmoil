@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3de8afb934412e2a
+with two names: ["file 644 x2 b\"hello\"", "twin 644 x2 b\"hello\""]
+remove the first: Ok(())
+what is left: ["twin 644 x1 b\"hello\""]

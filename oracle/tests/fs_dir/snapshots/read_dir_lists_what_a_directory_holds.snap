@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases d07757f2a3f02f3d
+the names: ["file", "sub", "to a directory", "to a file", "to nothing"]
+file: (Ok("file"), Ok((100644, Some(5))), Ok((100644, Some(5))))
+sub: (Ok("directory"), Ok((40755, None)), Ok((40755, None)))
+to a directory: (Ok("link"), Ok((120777, Some(3))), Ok((40755, None)))
+to a file: (Ok("link"), Ok((120777, Some(4))), Ok((100644, Some(5))))
+to nothing: (Ok("link"), Ok((120777, Some(7))), Err(NotFound/ENOENT))

@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases c18880175a3742d5
+a peek with nothing sent: Pending
+the peek is woken: true
+the peek: Ready(Ok(5))
+poll_peek: Ok(5)
+what it has seen: b"hello"
+the owned half peeks: Ok(b"hello")
+its poll_peek: Ok(5)
+what that has seen: b"hello"
+a read: Ok(b"hello")

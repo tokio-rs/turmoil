@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+metadata: Ok("file 644 x1 of 5 bytes")
+symlink_metadata: Ok("link 777 x1")
+symlink_metadata of a file: Ok("file 644 x1 of 5 bytes")
+the length of the link: Ok(4)
+metadata finds the inode of the file: true
+the link has one of its own: true

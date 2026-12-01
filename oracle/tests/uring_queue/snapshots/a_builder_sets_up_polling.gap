@@ -1,0 +1,5 @@
+# polling-setup-rejected: the kernel builds a ring with a thread that polls its submission queue (SQPOLL) and one that polls for its completions (IOPOLL); turmoil's Builder::build fails either with InvalidInput (crates/turmoil-io-uring/src/lib.rs:151)
+- a thread polling for entries: Ok((4, 8))
+- polling for completions: Ok((4, 8))
++ a thread polling for entries: Err(InvalidInput)
++ polling for completions: Err(InvalidInput)

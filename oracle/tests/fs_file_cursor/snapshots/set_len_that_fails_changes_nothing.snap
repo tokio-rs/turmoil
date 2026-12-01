@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 414c98b24a1534b8
+read four bytes: Ok(b"0123")
+shorter, open to read: Err(InvalidInput/EINVAL)
+longer, open to read: Err(InvalidInput/EINVAL)
+the cursor: Ok(4)
+seek, open to write: Ok(4)
+past the greatest offset: Err(InvalidInput)
+as long as a number goes: Err(InvalidInput)
+the cursor then: Ok(4)
+the file: Ok(b"0123456789")

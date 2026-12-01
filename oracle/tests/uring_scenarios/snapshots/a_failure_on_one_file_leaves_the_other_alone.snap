@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 273ff98e6f800749
+writes to the one and the other in turns: [-EBADF, 3, -EBADF, 3]
+the file open to read: Ok(b"as it was")
+the file open to write: Ok(b"onetwo")

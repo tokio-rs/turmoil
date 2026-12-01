@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+save where no directory is: Err(NotFound/ENOENT)
+save over a directory: Err(IsADirectory/EISDIR)
+what is left: ["settings.tmp 644 x1 b\"new\"", "settings/ 755"]
+save over it again: Err(AlreadyExists/EEXIST)
+remove the temporary file: Ok(())
+what is left then: ["settings/ 755"]

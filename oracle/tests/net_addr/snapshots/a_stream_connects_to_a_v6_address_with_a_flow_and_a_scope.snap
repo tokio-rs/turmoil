@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cf7c27cb47bebde6
+a flow label: Ok(([::1]:<p1>, 0, 0))
+a scope: Ok(([::1]:<p1>, 0, 0))
+a scope, in text: Ok(([::1]:<p1>, 0, 0))

@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a508653f7efd033c
+set on both: Ok(())
+where the two are: [Ok(127.0.0.1:<p1>), Ok(127.0.0.1:<p1>)]
+set on the first alone: Err(AddrInUse)
+set on the second alone: Err(AddrInUse)

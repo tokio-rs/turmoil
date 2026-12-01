@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 2a206a35093593bd
+the first waits: true
+the last waits: true
+the first is woken: false
+the last is woken: true

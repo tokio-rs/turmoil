@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 82ad42b081c2de85
+write: 5
+the file after the write: Ok(b"hello")
+fsync: 0
+the file after the fsync: Ok(b"hello")
+its length: Ok(5)

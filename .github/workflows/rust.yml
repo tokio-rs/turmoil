@@ -40,6 +40,8 @@ jobs:
         run: cargo test -p turmoil --features real-fs-conformance --test fs_conformance
       - name: unstable-barriers
         run: cargo test -p turmoil --features unstable-barriers --test barriers
+      - name: oracle (the shims against snapshots of real Tokio)
+        run: cargo test -p turmoil-oracle --all-features --no-fail-fast
       - name: parity check vs real io-uring crate
         run: cargo check -p turmoil --features unstable-io_uring --tests
         env:
@@ -72,6 +74,8 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
       - name: Run cargo clippy
         run: cargo clippy -p turmoil -p turmoil-net -p turmoil-fs -p turmoil-io-uring --all-targets -- --deny warnings
+      - name: Run cargo clippy on the oracle tests
+        run: cargo clippy -p turmoil-oracle --all-features --all-targets -- --deny warnings
 
   semver:
     name: semver

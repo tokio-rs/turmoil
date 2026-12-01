@@ -1,0 +1,4 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 069e42b919878251
+write 160 KiB, with nobody reading: Ready(Ok(()))
+what the peer reads: Ok(<163840 bytes, fnv 1b9b1f6c5eb61f5e>)

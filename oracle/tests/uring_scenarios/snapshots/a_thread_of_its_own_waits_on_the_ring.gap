@@ -1,0 +1,5 @@
+# no-ring-on-other-threads: a ring of the kernel works on whichever thread calls it, so the thread that may block submits the batch and waits for it; turmoil finds its rings in a thread-local that only the thread running the simulation has entered, so the submit on the blocking thread fails with NotFound and nothing is written (crates/turmoil-io-uring/src/host.rs:120)
+- the thread, of its submit and what completed: Ok((4, [4, 4, 4, 4]))
+- the file: Ok(b"aaaabbbbccccdddd")
++ the thread, of its submit and what completed: Err(NotFound)
++ the file: Ok(b"")

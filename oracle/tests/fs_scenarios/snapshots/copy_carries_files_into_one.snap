@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+copy: Ok(15)
+copy what is left of it: Ok(0)
+copy: Ok(300000)
+copy what is left of it: Ok(0)
+the file they were copied into: <300015 bytes, fnv 80cd4e520a0b8d33>
+is the two, one after the other: true

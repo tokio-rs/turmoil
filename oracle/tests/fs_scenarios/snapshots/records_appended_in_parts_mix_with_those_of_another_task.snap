@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+append two records at once: (Ok(()), Ok(()))
+the length of the log: 3200
+each record is there in one piece: false

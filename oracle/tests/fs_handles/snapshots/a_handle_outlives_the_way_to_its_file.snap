@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 73a5286f49d72a79
+close the directory: Ok(())
+write: Ok(())
+flush: Ok(())
+through the handle: Ok(b"ab23456789")
+by the path: Err(PermissionDenied/EACCES)
+open the directory: Ok(())
+by the path then: Ok(b"ab23456789")

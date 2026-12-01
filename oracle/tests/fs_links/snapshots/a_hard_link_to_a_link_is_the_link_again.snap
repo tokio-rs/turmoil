@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+hard_link: Ok(())
+symlink_metadata: Ok("link 777 x2")
+both name one inode: true
+read_link: Ok("file")
+read by the link: Ok(b"inner")
+read by its other name: Ok(b"outer")
+hard_link to a link to nothing: Ok(())
+what is left: ["dir/ 755", "dir/file 644 x1 b\"inner\"", "dir/link -> file", "file 644 x1 b\"outer\"", "lost -> nothing", "lost_too -> nothing", "twin -> file"]

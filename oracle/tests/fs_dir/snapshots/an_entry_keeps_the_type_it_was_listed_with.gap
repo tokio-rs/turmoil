@@ -1,0 +1,5 @@
+# dir-entry-type-not-cached: tokio keeps the type an entry had when the directory was listed, and file_type returns it without a look at the filesystem; the shim's file_type takes the type from the metadata of the entry's path as it is now, so it fails once the name is removed and tells of whatever has taken the name since (crates/turmoil-fs/src/shim/std/fs/mod.rs:417)
+- removed: (Ok("file"), Err(NotFound/ENOENT))
+- replaced: (Ok("file"), Ok("directory"))
++ removed: (Err(NotFound/ENOENT), Err(NotFound/ENOENT))
++ replaced: (Ok("directory"), Ok("directory"))

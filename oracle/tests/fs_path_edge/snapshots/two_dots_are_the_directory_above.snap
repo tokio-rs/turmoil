@@ -1,0 +1,17 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 41b090ad525c99c6
+metadata: Ok("a directory")
+canonicalize: Ok("<root>/dir")
+the paths of its entries: Ok(["<root>/dir/sub/../file", "<root>/dir/sub/../sub"])
+read through them: Ok(b"hello")
+write through them: Ok(())
+create: Err(IsADirectory/EISDIR)
+create_dir: Err(AlreadyExists/EEXIST)
+create_dir_all: Ok(())
+remove_file: Err(IsADirectory/EISDIR)
+remove_dir: Err(DirectoryNotEmpty/ENOTEMPTY)
+rename from them: Err(ResourceBusy/EBUSY)
+rename to them: Err(ResourceBusy/EBUSY)
+what is there: ["dir/ 755", "dir/file 644 x1 b\"hello\"", "dir/new 644 x1 b\"new\"", "dir/sub/ 755"]
+remove_dir_all: Ok(())
+what is left: ["dir/ 755"]

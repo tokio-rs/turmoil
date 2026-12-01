@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3de8afb934412e2a
+rename: Ok(())
+by the old name: Err(NotFound/ENOENT)
+the same inode: Ok(true)
+what is left: ["to 600 x1 b\"hello\""]

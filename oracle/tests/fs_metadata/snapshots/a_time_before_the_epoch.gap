@@ -1,0 +1,8 @@
+# pre-epoch-time: Linux keeps a time before the epoch as it is, in negative seconds; the shim holds a time as a Duration since the epoch and makes an earlier one the epoch, so set_times stores 0 and the time does not come back (crates/turmoil-fs/src/shim/std/fs/mod.rs:1171)
+  set_times: Ok(())
+- modified at the time set: Ok(true)
+- accessed at the time set: Ok(true)
+- accessed and modified: ((-2, 500000000), (-2, 500000000))
++ modified at the time set: Ok(false)
++ accessed at the time set: Ok(false)
++ accessed and modified: ((0, 0), (0, 0))

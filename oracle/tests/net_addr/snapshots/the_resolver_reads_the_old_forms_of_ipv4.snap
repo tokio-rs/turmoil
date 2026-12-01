@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cf7c27cb47bebde6
+two parts: Ok([127.0.0.1:<p1>])
+one number: Ok([127.0.0.1:<p1>])
+hexadecimal: Ok([127.0.0.1:<p1>])
+octal: Ok([127.0.0.1:<p1>])

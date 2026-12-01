@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 069e42b919878251
+the source writes 1 MiB and ends: Ok(())
+copy: Ok(1048576)
+what the far end read: Ok(<1048576 bytes, fnv 1fd4120eb1b09c60>)
+a read there after that: Pending

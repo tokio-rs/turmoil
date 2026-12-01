@@ -1,0 +1,16 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases d07757f2a3f02f3d
+the name of a directory: Err(AlreadyExists/EEXIST)
+the name of a file: Err(AlreadyExists/EEXIST)
+the file, with a slash: Err(AlreadyExists/EEXIST)
+the name of a link to a directory: Err(AlreadyExists/EEXIST)
+the name of a link to nothing: Err(AlreadyExists/EEXIST)
+the link to nothing, with a slash: Err(AlreadyExists/EEXIST)
+the dot of a directory: Err(AlreadyExists/EEXIST)
+the two dots of a directory: Err(AlreadyExists/EEXIST)
+a name in a missing directory: Err(NotFound/ENOENT)
+a name in a file: Err(NotADirectory/ENOTDIR)
+a name through a link to nothing: Err(NotFound/ENOENT)
+the dot of a missing directory: Err(NotFound/ENOENT)
+no path at all: Err(NotFound/ENOENT)
+what is left: ["dir/ 755", "dir/file 644 x1 b\"kept\"", "link -> dir", "stray -> nowhere"]

@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 273ff98e6f800749
+submit_and_wait for the writes: Ok(8)
+submit_and_wait for the reads as well: Ok(8)
+the writes, then the reads: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+the reads got what was written: true
+the file is the data: Ok(true)

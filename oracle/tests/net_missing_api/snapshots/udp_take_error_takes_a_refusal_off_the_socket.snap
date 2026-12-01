@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a9c98284338bf296
+at first: Ok(None)
+send: Ok(5)
+once it was refused: Ok(Some(ConnectionRefused))
+again: Ok(None)
+send again: Ok(5)

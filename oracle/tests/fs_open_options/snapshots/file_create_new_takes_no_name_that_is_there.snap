@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 83f96c75adc24740
+write: Ok(())
+read back: Ok(b"new")
+new: Err(AlreadyExists/EEXIST)
+file: Err(AlreadyExists/EEXIST)
+dir: Err(AlreadyExists/EEXIST)
+to-file: Err(AlreadyExists/EEXIST)
+to-none: Err(AlreadyExists/EEXIST)
+what is left: ["dir/ 755", "dir/file 644 x1 b\"old\"", "file 644 x1 b\"old\"", "new 644 x1 b\"new\"", "to-dir -> dir", "to-file -> file", "to-none -> none"]

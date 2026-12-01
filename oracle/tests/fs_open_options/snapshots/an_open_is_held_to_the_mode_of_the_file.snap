@@ -1,0 +1,17 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 83f96c75adc24740
+mode 444, by the handle that made it: (Ok(()), Ok(b"new"))
+mode 444, to read: Ok(())
+mode 444, to write: Err(PermissionDenied/EACCES)
+mode 444, to create over: Err(PermissionDenied/EACCES)
+mode 444, its length then: Ok(3)
+mode 200, by the handle that made it: (Ok(()), Ok(b"new"))
+mode 200, to read: Err(PermissionDenied/EACCES)
+mode 200, to write: Ok(())
+mode 200, to create over: Ok(())
+mode 200, its length then: Ok(0)
+mode 0, by the handle that made it: (Ok(()), Ok(b"new"))
+mode 0, to read: Err(PermissionDenied/EACCES)
+mode 0, to write: Err(PermissionDenied/EACCES)
+mode 0, to create over: Err(PermissionDenied/EACCES)
+mode 0, its length then: Ok(3)

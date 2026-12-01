@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+a task: Ok(())
+a task: Ok(())
+a task: Ok(())
+each task finds its lines in order: true
+how many lines there are: 60
+the lines, sorted: <419 bytes, fnv 56e9549c9b86d94f>

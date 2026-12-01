@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases b09c8bcaa3f776fc
+echo: Ok(b"three")
+echo: Ok(b"two")
+echo: Ok(b"one")
+the server echoed: [Ok(3), Ok(3), Ok(5)]

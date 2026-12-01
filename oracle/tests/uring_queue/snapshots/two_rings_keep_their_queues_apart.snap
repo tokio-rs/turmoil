@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 55e8ac6f0e3d8c3d
+two descriptors: true
+entries queued: [2, 1]
+the other submits: Ok(1)
+entries queued then: [2, 0]
+completions in the queues: [0, 1]
+one submits: Ok(2)
+completions in the queues then: [2, 1]
+what one completed: [1, 2]
+what the other completed: [3]

@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 82ad42b081c2de85
+fsync of the new file: 0
+rename: Ok(())
+fsync of the directory: 0
+the names: ["file"]
+the file: Ok(b"new")

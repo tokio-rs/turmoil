@@ -1,0 +1,16 @@
+# A case asks the filesystem of its arm: `fs::try_exists(&path)`,
+# `fs::metadata(&path)`. What a `Path` asks is `std`'s in both arms, and in
+# the simulated one that is the disk of the machine, where the files of a
+# simulation never were.
+disallowed-methods = [
+    { path = "std::path::Path::exists", reason = "asks the disk of the machine in both arms: use `fs::try_exists`" },
+    { path = "std::path::Path::try_exists", reason = "asks the disk of the machine in both arms: use `fs::try_exists`" },
+    { path = "std::path::Path::is_file", reason = "asks the disk of the machine in both arms: use `fs::metadata`" },
+    { path = "std::path::Path::is_dir", reason = "asks the disk of the machine in both arms: use `fs::metadata`" },
+    { path = "std::path::Path::is_symlink", reason = "asks the disk of the machine in both arms: use `fs::symlink_metadata`" },
+    { path = "std::path::Path::metadata", reason = "asks the disk of the machine in both arms: use `fs::metadata`" },
+    { path = "std::path::Path::symlink_metadata", reason = "asks the disk of the machine in both arms: use `fs::symlink_metadata`" },
+    { path = "std::path::Path::canonicalize", reason = "asks the disk of the machine in both arms: use `fs::canonicalize`" },
+    { path = "std::path::Path::read_link", reason = "asks the disk of the machine in both arms: use `fs::read_link`" },
+    { path = "std::path::Path::read_dir", reason = "asks the disk of the machine in both arms: use `fs::read_dir`" },
+]

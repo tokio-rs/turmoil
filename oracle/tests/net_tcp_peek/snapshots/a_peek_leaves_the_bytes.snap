@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases b32071df00e70b2a
+peek: Ok(b"hello")
+peek again: Ok(b"hello")
+read: Ok(b"hello")
+peek once it is read: Pending

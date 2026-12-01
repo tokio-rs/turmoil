@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases c18880175a3742d5
+the read half, asking first: Err(ConnectionReset)
+the write half, after it: Err(BrokenPipe)
+the write half, asking first: Err(ConnectionReset)
+the read half, after it: Ok(0)

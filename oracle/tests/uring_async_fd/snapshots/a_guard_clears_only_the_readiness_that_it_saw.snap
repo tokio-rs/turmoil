@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases d4ec94d332f5b803
+the first completion: [3]
+submit a second write, and wait for its completion: Ok(1)
+readable, after the clear of the first guard: Ready(Ok(()))
+the second completion: [5]
+readable then: Pending

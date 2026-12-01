@@ -1,0 +1,14 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 41b090ad525c99c6
+metadata: Ok("a directory")
+canonicalize: Ok("<root>/dir")
+the paths of its entries: Ok(["<root>/dir/file"])
+open: Ok(())
+create: Err(IsADirectory/EISDIR)
+read: Err(IsADirectory/EISDIR)
+remove_file: Err(IsADirectory/EISDIR)
+rename: Ok(())
+hard_link: Err(PermissionDenied/EPERM)
+remove_dir: Err(DirectoryNotEmpty/ENOTEMPTY)
+remove_dir_all: Ok(())
+what is left: []

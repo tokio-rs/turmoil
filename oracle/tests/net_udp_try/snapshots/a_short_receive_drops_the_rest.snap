@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases ffc9e8a539296b65
+the sender: Ok(127.0.0.1:<p1>)
+try_recv, into four bytes: Ok(b"0123")
+try_recv_from, into four bytes: Ok((b"abcd", 127.0.0.1:<p1>))
+try_recv: Ok(b"end")
+try_recv again: Err(WouldBlock)

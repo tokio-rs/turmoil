@@ -1,0 +1,14 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+a file: ["file"]
+its file type: ["file"]
+its length: 5
+its mode: 100644
+its permissions are those of mode 644: false
+its permissions are those of mode 100644: true
+a directory: ["directory"]
+its file type: ["directory"]
+its mode: 40755
+the one file type is the other: false
+a directory by a slash after it: Ok(["directory"])
+a file by symlink_metadata: Ok(["file"])

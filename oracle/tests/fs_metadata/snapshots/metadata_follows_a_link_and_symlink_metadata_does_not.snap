@@ -1,0 +1,17 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+a link to a file: Ok(["file"])
+by symlink_metadata: ["link"]
+its length, mode and links: (4, 120777, 1)
+a link to a directory: Ok(["directory"])
+by symlink_metadata: ["link"]
+its length, mode and links: (3, 120777, 1)
+a link to nothing: Err(NotFound/ENOENT)
+by symlink_metadata: ["link"]
+its length, mode and links: (7, 120777, 1)
+a link to itself: Err(FilesystemLoop/ELOOP)
+by symlink_metadata: ["link"]
+its length, mode and links: (4, 120777, 1)
+the length by a link to a file: Ok(5)
+to-file/ by symlink_metadata: Err(NotADirectory/ENOTDIR)
+to-dir/ by symlink_metadata: Ok(["directory"])

@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases ad6b48eea00aabd0
+bound: [::]:<p1>
+an ipv4 peer: 127.0.0.1:<p2>
+the peer sends: Ok(4)
+received: Ready(Ok((b"ping", [::ffff:127.0.0.1]:<p2>)))
+the answer: Ok(4)
+the peer receives: Ready(Ok((b"pong", 127.0.0.1:<p1>)))

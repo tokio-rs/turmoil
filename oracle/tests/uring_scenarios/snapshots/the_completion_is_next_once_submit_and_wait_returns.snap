@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 273ff98e6f800749
+submit_and_wait: Ok(1)
+the next completion, by user_data and result: Some((66, 5))
+the buffer: b"hello..."

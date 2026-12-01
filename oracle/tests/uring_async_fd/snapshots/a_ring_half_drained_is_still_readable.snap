@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases d4ec94d332f5b803
+submit two writes, and wait for their completions: Ok(2)
+readable: Ok(())
+one completion is taken: true
+readable, with the other left: Ready(Ok(()))
+completions left for a turn: 1
+what the two came to: [3, 5]
+readable then: Pending

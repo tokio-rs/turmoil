@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 9f46f3c88e7046ad
+read_to_end: Ok((13, b"so far: 456789 h\xc3\xa9llo"))
+read_to_end again: Ok(0)
+read_to_string: Ok((17, "so far: 0123456789 héllo"))

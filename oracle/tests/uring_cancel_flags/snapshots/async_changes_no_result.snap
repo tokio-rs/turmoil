@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 404e4e410dcef57f
+push read, write, fsync and cancel: [Ok(()), Ok(()), Ok(()), Ok(())]
+submit read, write, fsync and cancel: Ok(4)
+read, write, fsync and cancel: [5, 5, 0, -ENOENT]
+what was read: b"hello"
+the file: Ok(b"helloworld")

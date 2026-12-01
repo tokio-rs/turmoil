@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cf7c27cb47bebde6
+the socket is on a loopback: true
+a datagram arrives there: Ok(b"hello")
+a peer is found there: Ok(true)

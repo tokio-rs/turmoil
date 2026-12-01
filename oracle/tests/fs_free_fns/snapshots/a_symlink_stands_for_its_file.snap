@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases f854dccdfc0578b1
+read: Ok(b"hello")
+read_to_string: Ok("hello")
+write: Ok(())
+copy from the link: Ok(7)
+copy onto the link: Ok(6)
+what is left: ["copy 644 x1 b\"written\"", "file 644 x1 b\"copied\"", "link -> file", "other 644 x1 b\"copied\""]

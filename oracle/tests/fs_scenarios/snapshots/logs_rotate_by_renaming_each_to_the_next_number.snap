@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+rotate: [Err(NotFound/ENOENT), Ok(())]
+the logs: ["app.log.1 644 x1 b\"monday\\n\""]
+rotate: [Ok(()), Ok(())]
+the logs: ["app.log.1 644 x1 b\"tuesday\\n\"", "app.log.2 644 x1 b\"monday\\n\""]
+rotate: [Ok(()), Ok(())]
+the logs: ["app.log.1 644 x1 b\"wednesday\\n\"", "app.log.2 644 x1 b\"tuesday\\n\""]
+rotate: [Ok(()), Ok(())]
+the logs: ["app.log.1 644 x1 b\"thursday\\n\"", "app.log.2 644 x1 b\"wednesday\\n\""]

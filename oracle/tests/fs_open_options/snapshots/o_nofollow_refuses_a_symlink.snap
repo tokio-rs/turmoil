@@ -1,0 +1,13 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 83f96c75adc24740
+file: Ok(())
+dir: Ok(())
+to-file: Err(FilesystemLoop/ELOOP)
+to-dir: Err(FilesystemLoop/ELOOP)
+to-none: Err(FilesystemLoop/ELOOP)
+missing: Err(NotFound/ENOENT)
+to-dir/file: Ok(())
+to-dir/: Ok(())
+to-file/: Err(NotADirectory/ENOTDIR)
+to-none, to create: Err(FilesystemLoop/ELOOP)
+what is left: ["dir/ 755", "dir/file 644 x1 b\"old\"", "file 644 x1 b\"old\"", "to-dir -> dir", "to-file -> file", "to-none -> none"]

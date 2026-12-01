@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases d07757f2a3f02f3d
+a directory: Ok(())
+the directory, with a slash: Ok(())
+the directory, by its dot: Ok(())
+a link to a directory: Ok(())
+a new one through the link: Ok(())
+the scratch directory: Ok(())
+no path at all: Ok(())
+what is left: ["dir/ 755", "dir/file 644 x1 b\"kept\"", "dir/new/ 755", "link -> dir"]

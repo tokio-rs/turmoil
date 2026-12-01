@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a9c98284338bf296
+send: Ok(5)
+recv_buf: Ready(Err(ConnectionRefused))
+recv_buf again: Pending
+send again: Ok(5)
+peek_sender: Ready(Err(ConnectionRefused))
+recv_buf after the peek: Pending

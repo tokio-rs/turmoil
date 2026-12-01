@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a5c96281c68de70c
+at first: Pending
+woken by bytes: false
+after the bytes: Pending
+woken by a reset: true
+after the reset: Ready(Ok(ERROR))

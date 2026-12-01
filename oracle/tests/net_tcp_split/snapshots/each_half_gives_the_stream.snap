@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases c18880175a3742d5
+the borrowed halves give one stream: true
+nodelay, by the read half: Ok(false)
+set by the write half: Ok(())
+nodelay, by the read half again: Ok(true)
+the owned halves give one stream: true
+nodelay, by the write half: Ok(true)
+unset by the read half: Ok(())
+nodelay, by the write half again: Ok(false)

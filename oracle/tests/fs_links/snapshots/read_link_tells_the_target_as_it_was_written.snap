@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+a relative target: Ok("file")
+an absolute target: Ok("<root>/file")
+an untidy target: Ok("./nowhere/..//file/")
+of a file: Err(InvalidInput/EINVAL)
+of a directory: Err(InvalidInput/EINVAL)
+of nothing: Err(NotFound/ENOENT)
+of a name below a file: Err(NotADirectory/ENOTDIR)

@@ -1,0 +1,7 @@
+# zero-length-io: tokio answers a read into an empty buffer with Ok(0) and no system call; the shim passes it to the simulated read, which fails as any read through that descriptor would: EBADF where it is open to write, EISDIR on a directory (crates/turmoil-fs/src/shim/tokio/fs/mod.rs:466)
+  read into nothing: Ok(0)
+  read: Ok(b"0123")
+- through a file open to write: Ok(0)
+- through a directory: Ok(0)
++ through a file open to write: Err(Uncategorized/EBADF)
++ through a directory: Err(IsADirectory/EISDIR)

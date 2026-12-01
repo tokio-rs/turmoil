@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+small, in no directory, large, empty: (Ok(()), Err(NotFound/ENOENT), Ok(()), Ok(()))
+small and large read back as written: (Ok(true), Ok(true))
+what is left: ["empty 644 x1 b\"\"", "large 644 x1 <1048576 bytes, fnv 4c568eccaeaf6c44>", "small 644 x1 b\"0123456789\""]
