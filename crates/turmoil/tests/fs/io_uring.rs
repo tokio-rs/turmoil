@@ -1602,6 +1602,214 @@ fn ring_fsync_on_a_directory_makes_its_entries_durable() -> Result {
     )
 }
 
+/// Fdatasync makes the bytes of a file durable and leaves its attributes
+/// pending. A full fsync makes both durable.
+#[test_case(types::FsyncFlags::empty(), 0o600; "fsync")]
+#[test_case(types::FsyncFlags::DATASYNC, 0o644; "fdatasync")]
+fn ring_fsync_flags_decide_what_becomes_durable(flags: types::FsyncFlags, mode: u32) -> Result {
+    use std::os::unix::fs::MetadataExt;
+    use turmoil::fs::shim::std::fs::{metadata, read, set_permissions, sync_dir, Permissions};
+
+    restart(
+        Builder::new().build(),
+        true,
+        move || {
+            create_dir_all(TEST_DIR)?;
+            let path = format!("{TEST_DIR}/attrs");
+            let file = open_rw(&path)?;
+            sync_dir("/")?;
+            sync_dir(TEST_DIR)?;
+            set_permissions(&path, Permissions::from_mode(0o600))?;
+            file.write_all_at(b"payload", 0)?;
+            let mut ring = IoUring::new(4)?;
+            let fd = types::Fd(file.as_raw_fd());
+            let entry = opcode::Fsync::new(fd).flags(flags).build().user_data(1);
+            unsafe { ring.submission().push(&entry).expect("push") };
+            ring.submit()?;
+            let mut completed = ring.completion();
+            completed.sync();
+            assert_eq!(completed.next().map(|cqe| cqe.result()), Some(0));
+            Ok(file)
+        },
+        move || {
+            let path = format!("{TEST_DIR}/attrs");
+            assert_eq!(read(&path)?, b"payload");
+            assert_eq!(metadata(&path)?.mode() & 0o7777, mode);
+            Ok(())
+        },
+    )
+}
+
+/// Runs `entry` on `ring` to its completion and returns the result.
+async fn complete(ring: &mut IoUring, entry: squeue::Entry) -> i32 {
+    unsafe { ring.submission().push(&entry).expect("push") };
+    ring.submit().expect("submit");
+    drain_one(ring).await.result()
+}
+
+#[test]
+fn registered_files_serve_reads_and_writes() -> Result {
+    let mut sim = Builder::new().build();
+    sim.client("c", async {
+        create_dir_all(TEST_DIR)?;
+        let (a, b) = (
+            open_rw(&format!("{TEST_DIR}/a"))?,
+            open_rw(&format!("{TEST_DIR}/b"))?,
+        );
+        let mut ring = IoUring::new(4)?;
+        ring.submitter()
+            .register_files(&[a.as_raw_fd(), b.as_raw_fd()])?;
+
+        let write = opcode::Write::new(types::Fixed(1), b"second".as_ptr(), 6);
+        assert_eq!(complete(&mut ring, write.build()).await, 6);
+        let mut buf = [0u8; 6];
+        let read = opcode::Read::new(types::Fixed(1), buf.as_mut_ptr(), 6);
+        assert_eq!(complete(&mut ring, read.build()).await, 6);
+        assert_eq!(&buf, b"second");
+
+        // Slot 0 is the other file, which was not written.
+        let read = opcode::Read::new(types::Fixed(0), buf.as_mut_ptr(), 6);
+        assert_eq!(complete(&mut ring, read.build()).await, 0);
+        let sync = opcode::Fsync::new(types::Fixed(1));
+        assert_eq!(complete(&mut ring, sync.build()).await, 0);
+        assert_eq!(
+            turmoil::fs::shim::std::fs::read(format!("{TEST_DIR}/b"))?,
+            b"second"
+        );
+        Ok(())
+    });
+    sim.run()
+}
+
+#[test]
+fn fixed_file_flag_makes_the_descriptor_a_slot() -> Result {
+    let mut sim = Builder::new().build();
+    sim.client("c", async {
+        create_dir_all(TEST_DIR)?;
+        let file = open_rw(&format!("{TEST_DIR}/flagged"))?;
+        let mut ring = IoUring::new(4)?;
+        ring.submitter().register_files(&[file.as_raw_fd()])?;
+
+        let flagged = opcode::Write::new(types::Fd(0), b"hi".as_ptr(), 2)
+            .build()
+            .flags(squeue::Flags::FIXED_FILE);
+        assert_eq!(complete(&mut ring, flagged).await, 2);
+        assert_eq!(
+            turmoil::fs::shim::std::fs::read(format!("{TEST_DIR}/flagged"))?,
+            b"hi"
+        );
+        Ok(())
+    });
+    sim.run()
+}
+
+#[test]
+fn empty_and_missing_slots_complete_with_ebadf() -> Result {
+    let mut sim = Builder::new().build();
+    sim.client("c", async {
+        create_dir_all(TEST_DIR)?;
+        let file = open_rw(&format!("{TEST_DIR}/slots"))?;
+        let mut ring = IoUring::new(4)?;
+        let mut buf = [0u8; 1];
+        let mut read = |slot| opcode::Read::new(types::Fixed(slot), buf.as_mut_ptr(), 1).build();
+
+        // Without a table, and with an empty slot, and past the end.
+        assert_eq!(complete(&mut ring, read(0)).await, -9);
+        ring.submitter().register_files(&[-1, file.as_raw_fd()])?;
+        assert_eq!(complete(&mut ring, read(0)).await, -9);
+        assert_eq!(complete(&mut ring, read(2)).await, -9);
+        assert_eq!(complete(&mut ring, read(u32::MAX)).await, -9);
+        assert_eq!(complete(&mut ring, read(1)).await, 0);
+
+        let sync = opcode::Fsync::new(types::Fixed(0)).build();
+        assert_eq!(complete(&mut ring, sync).await, -9);
+        Ok(())
+    });
+    sim.run()
+}
+
+#[test]
+fn registering_files_reports_what_the_kernel_does() -> Result {
+    fn errno<T>(result: std::io::Result<T>) -> Option<i32> {
+        result.map(drop).unwrap_err().raw_os_error()
+    }
+
+    let mut sim = Builder::new().build();
+    sim.client("c", async {
+        create_dir_all(TEST_DIR)?;
+        let file = open_rw(&format!("{TEST_DIR}/table"))?;
+        let fd = file.as_raw_fd();
+        let ring = IoUring::new(4)?;
+        let submitter = ring.submitter();
+
+        assert_eq!(errno(submitter.unregister_files()), Some(6));
+        assert_eq!(errno(submitter.register_files_update(0, &[fd])), Some(6));
+        assert_eq!(errno(submitter.register_files(&[])), Some(22));
+        assert_eq!(errno(submitter.register_files(&[fd, 9999])), Some(9));
+        // A failed registration leaves no table behind.
+        assert_eq!(errno(submitter.unregister_files()), Some(6));
+
+        submitter.register_files(&[fd, -1])?;
+        assert_eq!(errno(submitter.register_files(&[fd])), Some(16));
+        assert_eq!(errno(submitter.register_files_sparse(2)), Some(16));
+
+        assert_eq!(submitter.register_files_update(1, &[fd])?, 1);
+        assert_eq!(submitter.register_files_update(0, &[-1, -1])?, 2);
+        assert_eq!(
+            errno(submitter.register_files_update(1, &[fd, fd])),
+            Some(22)
+        );
+        assert_eq!(
+            errno(submitter.register_files_update(u32::MAX, &[fd, fd])),
+            Some(22)
+        );
+        assert_eq!(errno(submitter.register_files_update(0, &[9999])), Some(9));
+        // What came before the bad descriptor is done.
+        assert_eq!(submitter.register_files_update(0, &[fd, 9999])?, 1);
+
+        submitter.unregister_files()?;
+        assert_eq!(errno(submitter.register_files_sparse(0)), Some(22));
+        submitter.register_files_sparse(3)?;
+        Ok(())
+    });
+    sim.run()
+}
+
+#[test]
+fn updated_and_unregistered_slots_stop_serving() -> Result {
+    let mut sim = Builder::new().build();
+    sim.client("c", async {
+        create_dir_all(TEST_DIR)?;
+        let (a, b) = (
+            open_rw(&format!("{TEST_DIR}/one"))?,
+            open_rw(&format!("{TEST_DIR}/two"))?,
+        );
+        let mut ring = IoUring::new(4)?;
+        ring.submitter().register_files_sparse(1)?;
+
+        let write = |slot, text: &'static [u8]| {
+            opcode::Write::new(types::Fixed(slot), text.as_ptr(), text.len() as u32).build()
+        };
+        assert_eq!(complete(&mut ring, write(0, b"x")).await, -9);
+        ring.submitter()
+            .register_files_update(0, &[a.as_raw_fd()])?;
+        assert_eq!(complete(&mut ring, write(0, b"one")).await, 3);
+        ring.submitter()
+            .register_files_update(0, &[b.as_raw_fd()])?;
+        assert_eq!(complete(&mut ring, write(0, b"two")).await, 3);
+        ring.submitter().unregister_files()?;
+        assert_eq!(complete(&mut ring, write(0, b"x")).await, -9);
+
+        let read = |name: &str| turmoil::fs::shim::std::fs::read(format!("{TEST_DIR}/{name}"));
+        assert_eq!(
+            (read("one")?, read("two")?),
+            (b"one".to_vec(), b"two".to_vec())
+        );
+        Ok(())
+    });
+    sim.run()
+}
+
 /// Local newtype: AsyncFd::new is generic over `T: AsRawFd`, and we
 /// want to drive it directly from the ring's fd integer rather than
 /// borrowing the IoUring (which would tie up `&mut ring` while we

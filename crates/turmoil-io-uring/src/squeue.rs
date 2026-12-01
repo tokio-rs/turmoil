@@ -25,6 +25,8 @@ pub struct Entry {
     pub(crate) op: OpKind,
     pub(crate) user_data: u64,
     pub(crate) flags: Flags,
+    /// Whether the descriptor of the op is a slot of the registered files.
+    pub(crate) fixed: bool,
 }
 
 impl Entry {
@@ -33,7 +35,20 @@ impl Entry {
             op,
             user_data: 0,
             flags: Flags::empty(),
+            fixed: false,
         }
+    }
+
+    pub(crate) fn fixed(mut self, fixed: bool) -> Self {
+        self.fixed = fixed;
+        self
+    }
+
+    /// Whether the op names a slot of the registered files rather than a
+    /// descriptor. Setting `IOSQE_FIXED_FILE` by hand does the same as
+    /// building the op from a [`Fixed`](crate::types::Fixed).
+    pub(crate) fn uses_fixed_file(&self) -> bool {
+        self.fixed || self.flags.contains(Flags::FIXED_FILE)
     }
 
     /// Replace the `user_data` tag posted in the resulting CQE.
@@ -70,13 +85,15 @@ impl Flags {
         Self(0)
     }
 
+    /// Whether every flag in `other` is set.
+    pub(crate) fn contains(self, other: Self) -> bool {
+        self.0 & other.0 == other.0
+    }
+
     /// Whether any flag the simulation rejects is set.
     pub(crate) fn has_unsupported(self) -> bool {
-        const REJECTED: u8 = Flags::FIXED_FILE.0
-            | Flags::IO_DRAIN.0
-            | Flags::IO_LINK.0
-            | Flags::IO_HARDLINK.0
-            | Flags::BUFFER_SELECT.0;
+        const REJECTED: u8 =
+            Flags::IO_DRAIN.0 | Flags::IO_LINK.0 | Flags::IO_HARDLINK.0 | Flags::BUFFER_SELECT.0;
         self.0 & REJECTED != 0
     }
 }
@@ -103,8 +120,27 @@ impl std::ops::BitOrAssign for Flags {
 #[derive(Clone, Debug)]
 pub(crate) enum OpKind {
     Transfer(Transfer),
-    Fsync { fd: RawFd },
+    Fsync { fd: RawFd, data_only: bool },
     AsyncCancel { target_user_data: u64 },
+}
+
+impl OpKind {
+    /// The descriptor the op works on, if it works on one.
+    pub(crate) fn fd(&self) -> Option<RawFd> {
+        match self {
+            Self::Transfer(transfer) => Some(transfer.fd),
+            Self::Fsync { fd, .. } => Some(*fd),
+            Self::AsyncCancel { .. } => None,
+        }
+    }
+
+    pub(crate) fn set_fd(&mut self, to: RawFd) {
+        match self {
+            Self::Transfer(transfer) => transfer.fd = to,
+            Self::Fsync { fd, .. } => *fd = to,
+            Self::AsyncCancel { .. } => {}
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
