@@ -395,8 +395,10 @@ impl UdpSocket {
                 .into_iter()
                 .try_for_each(|dst| match dst {
                     dst if src.ip() == dst.ip() => {
+                        // The loop flag belongs to the sending socket, not to
+                        // the member that would receive the copy.
                         let host = world.current_host();
-                        if host.udp.is_multicast_loop_enabled(dst.port()) {
+                        if host.udp.is_multicast_loop_enabled(src.port()) {
                             send_loopback(src, dst, Protocol::Udp(packet.clone()));
                         }
                         Ok(())
