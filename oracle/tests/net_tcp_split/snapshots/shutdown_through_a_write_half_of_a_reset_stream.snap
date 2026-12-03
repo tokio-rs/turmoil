@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases c18880175a3742d5
+through the borrowed half: Ok(())
+the borrowed read half then reads: Err(ConnectionReset)
+through the owned half: Ok(())
+the owned read half then reads: Err(ConnectionReset)

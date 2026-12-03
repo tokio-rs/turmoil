@@ -1,0 +1,7 @@
+# v6-flow-and-scope-kept: real ignores the flow label and the scope of a loopback address and connects, and turmoil keys the connection by the address as given, so the SYN-ACK from the bare address finds no connection and connect times out (crates/turmoil-net/src/kernel/tcp.rs:107)
+- a flow label: Ok(([::1]:<p1>, 0, 0))
+- a scope: Ok(([::1]:<p1>, 0, 0))
+- a scope, in text: Ok(([::1]:<p1>, 0, 0))
++ a flow label: Err(TimedOut)
++ a scope: Err(TimedOut)
++ a scope, in text: Err(TimedOut)

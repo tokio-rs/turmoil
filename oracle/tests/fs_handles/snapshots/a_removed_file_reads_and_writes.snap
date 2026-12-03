@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 73a5286f49d72a79
+remove: Ok(())
+the path is there: Ok(false)
+remove its directory: Ok(())
+read: Ok(b"0123")
+write: Ok(())
+flush: Ok(())
+the file: Ok(b"0123XY6789")
+what is left: []

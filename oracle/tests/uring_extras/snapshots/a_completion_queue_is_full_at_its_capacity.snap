@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases d6ccab4eae8776b5
+capacity: 4
+completions, full: (0, false)
+after two nops: (2, false)
+after two more: (4, true)
+once one is taken: (3, false)
+what completed: [1, 2, 3, 4]

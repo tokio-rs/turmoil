@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+remove_dir of a link to a directory: Err(NotADirectory/ENOTDIR)
+remove_file of it: Ok(())
+remove_dir_all of another: Ok(())
+remove_file of a link to a file: Ok(())
+what is left: ["dir/ 755", "dir/inside 644 x1 b\"inside\"", "file 644 x1 b\"hello\""]

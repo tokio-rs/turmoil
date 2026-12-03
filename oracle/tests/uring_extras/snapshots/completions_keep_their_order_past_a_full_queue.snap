@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases d6ccab4eae8776b5
+taken from the full queue: [1, 2, 3, 4]
+submit two more nops: Ok(2)
+taken then: [5, 6, 7, 8]

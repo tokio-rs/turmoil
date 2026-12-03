@@ -1,0 +1,6 @@
+# peer-addr-outlives-connection: Linux has no peer address for a connection that is over, here because both ends shut down, and peer_addr() is NotConnected; turmoil never clears the peer of a socket and goes on telling it (crates/turmoil-net/src/kernel/mod.rs:478)
+  while both are open: Ok(127.0.0.1:<p1>)
+  the client's stream ends: Ok(0)
+  once the client is done: Ok(127.0.0.1:<p1>)
+- once both are: Err(NotConnected)
++ once both are: Ok(127.0.0.1:<p1>)

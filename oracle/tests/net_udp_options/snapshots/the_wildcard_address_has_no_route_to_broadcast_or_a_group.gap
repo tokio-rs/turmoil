@@ -1,0 +1,7 @@
+# loopback-cast-route: Linux has no route to 255.255.255.255 or to a group for a socket with no source address when a loopback is all there is, and says so before it looks at SO_BROADCAST; turmoil looks at the flag first, and then sends the broadcast and the multicast by the loopback (crates/turmoil-net/src/kernel/udp.rs:65, crates/turmoil-net/src/kernel/interface.rs:95)
+- a broadcast, without the flag: Err(NetworkUnreachable)
+- a broadcast, with it: Err(NetworkUnreachable)
+- to a group: Err(NetworkUnreachable)
++ a broadcast, without the flag: Err(PermissionDenied)
++ a broadcast, with it: Ok(5)
++ to a group: Ok(5)

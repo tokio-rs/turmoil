@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases c18880175a3742d5
+write: Ok(())
+shutdown: Ok(())
+shutdown again: Ok(())
+write after it: Err(BrokenPipe)
+the peer reads to the end: Ok(b"last")
+the peer writes: Ok(())
+the read half reads: Ok(b"reply")
+write through the stream, with the halves gone: Err(BrokenPipe)

@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+the entries: ["bin: a directory", "bin/run: a file of 10 bytes", "data: a directory", "data/empty: a directory", "data/readme: a file of 14 bytes", "data/table: a file of 3000 bytes", "latest: a link to data/table", "private: a directory", "private/key: a file of 6 bytes", "readme: a file of 14 bytes", "shortcut: a link to data"]
+two names of one file have one inode: true
+and another file has another: true
+as its metadata has it: true

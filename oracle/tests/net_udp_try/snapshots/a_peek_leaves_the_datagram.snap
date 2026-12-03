@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases ffc9e8a539296b65
+the sender: Ok(127.0.0.1:<p1>)
+peek_from, into four bytes: Ok((b"0123", 127.0.0.1:<p1>))
+peek_from: Ok((b"0123456789", 127.0.0.1:<p1>))
+try_recv_from: Ok((b"0123456789", 127.0.0.1:<p1>))
+try_recv_from again: Err(WouldBlock)

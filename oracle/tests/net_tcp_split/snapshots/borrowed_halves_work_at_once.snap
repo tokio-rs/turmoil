@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases c18880175a3742d5
+write, and shut down: (Ok(()), Ok(()))
+the peer sends it back, and shuts down: (Ok(1048576), Ok(()))
+read to the end: Ok(1048576)
+what came back is what was sent: true

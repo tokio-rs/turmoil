@@ -1,0 +1,7 @@
+# ttl-range: Linux reads u32::MAX as -1 and puts the multicast TTL back to 1; turmoil refuses whatever does not fit a u8 (crates/turmoil-net/src/shim/tokio/net/udp.rs:233)
+  set to 7: Ok(())
+- set to u32::MAX: Ok(())
+- then: Ok(1)
++ set to u32::MAX: Err(InvalidInput)
++ then: Ok(7)
+  set to one less: Err(InvalidInput)

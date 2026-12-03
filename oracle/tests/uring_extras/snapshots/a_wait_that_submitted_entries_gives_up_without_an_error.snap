@@ -1,0 +1,4 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases d6ccab4eae8776b5
+a wait for one, with a nop queued that posts none: Ok(1)
+completions in the queue: 0

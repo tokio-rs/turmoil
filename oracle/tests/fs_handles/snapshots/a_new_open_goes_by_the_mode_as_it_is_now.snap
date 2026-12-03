@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 73a5286f49d72a79
+read-only, to read: Ok(())
+read-only, to write: Err(PermissionDenied/EACCES)
+no mode, to read: Err(PermissionDenied/EACCES)
+no mode, to write: Err(PermissionDenied/EACCES)
+the handle from before: Ok(b"0123456789")

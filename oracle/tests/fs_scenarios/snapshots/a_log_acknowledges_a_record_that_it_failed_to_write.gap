@@ -1,0 +1,6 @@
+# deferred-write-error: tokio takes a write with Ok and makes it on a thread, and the sync_data after it keeps the failure as a kind for the next write to report, so the log acknowledges the record and its next write fails without a number; the shim writes inside poll_write, which fails itself, both times with EBADF (crates/turmoil-fs/src/shim/tokio/fs/mod.rs:478)
+- log a record: Ok(())
+- log another: Err(Uncategorized)
++ log a record: Err(Uncategorized/EBADF)
++ log another: Err(Uncategorized/EBADF)
+  the records, and where they end: Ok(([b"set a=1"], 11))

@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+a file was created when modified: Ok(true)
+accessed then: Ok(true)
+a directory was created when modified: Ok(true)
+accessed then: Ok(true)
+a link was created when modified: Ok(true)
+accessed then: Ok(true)

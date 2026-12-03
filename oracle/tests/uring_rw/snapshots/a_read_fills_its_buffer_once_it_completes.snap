@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases b9d3b33d36d68488
+the buffer, with the read complete: b"3456"
+the read, reaped: [4]
+the buffer then: b"3456"

@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 069e42b919878251
+with bytes there and more to come: Pending
+woken once the peer is done: true
+read_to_end: Ready(Ok(11))
+what it read: b"hello world"

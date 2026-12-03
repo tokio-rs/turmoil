@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 273ff98e6f800749
+the writes of a group of records: [8, 8, 6]
+one fsync for them all: 0
+the reads of the new ring: [8, 8, 6, 0]
+the log they found: b"put a 1\nput b 2\ndel a\n"

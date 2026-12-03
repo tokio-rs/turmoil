@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+metadata through 20: Ok("dir 755")
+read below 20: Ok(b"hello")
+canonicalize through 40: Ok("<root>/0")
+canonicalize through 41: Err(FilesystemLoop/ELOOP)
+metadata through 41: Err(FilesystemLoop/ELOOP)
+try_exists through 41: Err(FilesystemLoop/ELOOP)
+read below 41: Err(FilesystemLoop/ELOOP)
+symlink_metadata of the 41st: Ok("link 777 x1")

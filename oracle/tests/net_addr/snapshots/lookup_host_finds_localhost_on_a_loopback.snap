@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cf7c27cb47bebde6
+&str: Ok(true)
+String: Ok(true)
+(&str, u16): Ok(true)
+(String, u16): Ok(true)

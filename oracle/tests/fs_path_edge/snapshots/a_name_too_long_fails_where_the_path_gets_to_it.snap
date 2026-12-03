@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 41b090ad525c99c6
+below a directory: Err(InvalidFilename/ENAMETOOLONG)
+on the way to a file: Err(InvalidFilename/ENAMETOOLONG)
+on the way there and back: Err(InvalidFilename/ENAMETOOLONG)
+below a file: Err(NotADirectory/ENOTDIR)
+below nothing: Err(NotFound/ENOENT)
+create_dir_all through it: Err(InvalidFilename/ENAMETOOLONG)
+what is left: ["a/ 755", "a/b/ 755", "dir/ 755", "file 644 x1 b\"hello\""]

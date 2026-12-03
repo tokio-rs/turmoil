@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 73a5286f49d72a79
+sync the new file: Ok(())
+rename it over the open file: Ok(())
+sync the directory: Ok(())
+links: Ok(0)
+write: Ok(())
+flush: Ok(())
+through the handle: Ok(b"ab23456789")
+what is left: ["dir/ 755", "dir/file 644 x1 b\"new\""]

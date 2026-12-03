@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+remove_file: Ok(())
+metadata by the name removed: Err(NotFound/ENOENT)
+metadata by the other: Ok("file 644 x1 of 5 bytes")
+read by the other: Ok(b"hello")
+write by the name removed: Ok(())
+what is left: ["file 644 x1 b\"new\"", "twin 644 x1 b\"hello\""]

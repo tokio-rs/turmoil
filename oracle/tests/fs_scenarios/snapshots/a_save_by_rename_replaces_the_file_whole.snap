@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+a reader starts on the file: Ok(b"the old")
+save: Ok(())
+the reader reads on: Ok(b" settings")
+the names of the file it reads: Ok(0)
+the file by its path: Ok("the new settings")
+is another file than before: true
+what is left: ["settings 644 x1 b\"the new settings\""]

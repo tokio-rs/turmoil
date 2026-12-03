@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases ef69bf8a1ad0c954
+write AA: 2
+write BB through a clone: 2
+write C through a new open: 1
+their positions: [Ok(4), Ok(4), Ok(1)]
+the file: Ok(b"CABB456789")

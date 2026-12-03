@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a5c96281c68de70c
+try_write: Ok(b"hello")
+try_write, again: Err(BrokenPipe)
+try_read: Ok(0)
+ready: Ready(Ok(READABLE | WRITABLE | READ_CLOSED | WRITE_CLOSED))
+for an error: Ready(Ok(ERROR))

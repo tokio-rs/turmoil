@@ -1,0 +1,7 @@
+# no-operation-in-flight: tokio's start_seek only starts a seek on a thread, so it takes one that the system will refuse and poll_complete reports the failure; the shim seeks inside start_seek, which fails itself and leaves poll_complete nothing to report (crates/turmoil-fs/src/shim/tokio/fs/mod.rs:492)
+  seek to 3: Ok(3)
+- start_seek to before the start: Ok(())
+- poll_complete: Err(InvalidInput/EINVAL)
++ start_seek to before the start: Err(InvalidInput/EINVAL)
++ poll_complete: Ok(3)
+  the cursor: Ok(3)

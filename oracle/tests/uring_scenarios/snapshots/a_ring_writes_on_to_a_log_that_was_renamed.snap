@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 273ff98e6f800749
+write: 6
+rename: Ok(())
+write on: 7
+write to a new log: 6
+the log that was renamed: Ok(b"first\nsecond\n")
+the new log: Ok(b"third\n")

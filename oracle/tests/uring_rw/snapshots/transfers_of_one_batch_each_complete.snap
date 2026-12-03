@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases b9d3b33d36d68488
+ten reads of a byte, the last byte first: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+what they read: b"9876543210"
+writes, reads, and a write to no descriptor: [2, 2, 1, 2, 2, -EBADF]
+what the reads read: (b"67", b"89")
+the file: Ok(b"abcde56789")

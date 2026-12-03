@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 9f46f3c88e7046ad
+write: Ok(2)
+the next write: Err(Uncategorized/EBADF)
+the one after: Ok(2)
+flush: Err(Uncategorized/EBADF)
+the file: Ok(b"0123456789")

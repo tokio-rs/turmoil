@@ -1,0 +1,6 @@
+# accepted-socket-holds-the-address: Tokio sets SO_REUSEADDR on a listener, so Linux binds the address of a dropped one again whatever has become of a connection it accepted; in turmoil an accepted socket shares the binding of its listener, no TCP bind may share one, and a socket that the server dropped keeps it until the client has closed its end as well (crates/turmoil-net/src/kernel/mod.rs:331)
+- with both ends open: Ok(())
+- with the server's end dropped: Ok(())
++ with both ends open: Err(AddrInUse)
++ with the server's end dropped: Err(AddrInUse)
+  with both ends dropped: Ok(())

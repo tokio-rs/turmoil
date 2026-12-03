@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+set to 7755: Ok(())
+its mode: Ok(107755)
+once open to append: Ok(107755)
+once written: Ok(101755)
+set to 7755 again: Ok(())
+once cut: Ok(101755)
+once copied: Ok(107755)
+its copy: Ok(101755)

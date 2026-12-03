@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 404e4e410dcef57f
+push failure, write and read: [Ok(()), Ok(()), Ok(())]
+submit failure, write and read: Ok(3)
+failure, write and read: [-EBADF, 5, 5]
+what was read: b"hello"

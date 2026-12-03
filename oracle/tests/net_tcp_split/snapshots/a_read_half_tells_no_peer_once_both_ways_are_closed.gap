@@ -1,0 +1,5 @@
+# peer-addr-outlives-connection: real peer_addr() is NotConnected once a connection is over, here because the write half was dropped and the peer closed too, where turmoil never clears the peer of a socket and goes on telling it (crates/turmoil-net/src/kernel/mod.rs:478)
+  the peer, with the write half dropped: Ok(127.0.0.1:<p1>)
+- the peer, once it has closed too: Err(NotConnected)
++ the peer, once it has closed too: Ok(127.0.0.1:<p1>)
+  the stream itself: Ok(127.0.0.1:<p2>)

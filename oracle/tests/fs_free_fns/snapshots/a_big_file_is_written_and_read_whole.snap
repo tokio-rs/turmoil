@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases f854dccdfc0578b1
+write: Ok(())
+read: Ok(<5242880 bytes, fnv 206dcffd25933d6d>)
+is what was written: true
+write text: Ok(())
+read_to_string, in bytes: Ok(5242880)
+is the text that was written: true

@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+copy the tree: Ok(3030)
+the copy: ["bin/ 755", "bin/run 755 x1 b\"#!/bin/sh\\n\"", "data/ 755", "data/empty/ 755", "data/table 644 x1 <3000 bytes, fnv b2b817d52199c655>", "latest -> data/table", "private/ 700", "private/key 600 x1 b\"secret\"", "readme 644 x1 b\"read me first\\n\"", "shortcut -> data"]
+is as the tree: true
+copy the tree again: Err(AlreadyExists/EEXIST)
+remove the copy: Ok(())
+what is left: Ok(["tree"])

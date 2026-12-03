@@ -1,0 +1,5 @@
+# udp-port-zero: Linux connects a socket to port 0 and then tells no peer, ENOTCONN, a port of 0 being how it knows a socket that has none; turmoil does not look at the port of a peer, and tells the 127.0.0.1:0 that connect stored (crates/turmoil-net/src/kernel/mod.rs:478)
+  connect: Ok(())
+- peer_addr: Err(NotConnected)
++ peer_addr: Ok(127.0.0.1:0)
+  send: Ok(5)

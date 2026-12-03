@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3de8afb934412e2a
+an empty directory: Err(IsADirectory/EISDIR)
+one that holds a file: Err(IsADirectory/EISDIR)
+what is left: ["empty/ 755", "full/ 755", "full/inner 644 x1 b\"inner\""]

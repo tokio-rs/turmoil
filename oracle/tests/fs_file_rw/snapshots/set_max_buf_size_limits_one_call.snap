@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 9f46f3c88e7046ad
+the buffer: 4
+a write of ten bytes: Ok(4)
+write the rest: Ok(())
+flush: Ok(())
+the file: Ok(b"0123456789")
+a read into ten bytes: Ok(b"0123")
+read to the end: Ok((6, b"456789"))

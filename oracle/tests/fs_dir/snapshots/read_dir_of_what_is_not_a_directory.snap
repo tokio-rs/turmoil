@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases d07757f2a3f02f3d
+a file: Err(NotADirectory/ENOTDIR)
+the file, with a slash: Err(NotADirectory/ENOTDIR)
+below a file: Err(NotADirectory/ENOTDIR)
+a missing name: Err(NotFound/ENOENT)
+below a missing name: Err(NotFound/ENOENT)
+a link to a file: Err(NotADirectory/ENOTDIR)
+a link to nothing: Err(NotFound/ENOENT)
+a link to a directory: Ok(["file"])
+no path at all: Err(NotFound/ENOENT)

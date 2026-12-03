@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 414c98b24a1534b8
+read eight bytes: Ok(b"01234567")
+set_len: Ok(())
+the cursor: Ok(8)
+read on: Ok(b"89\x00\x00\x00\x00")
+set_len shorter: Ok(())
+set_len longer again: Ok(())
+the cursor then: Ok(14)
+the file: Ok(b"0123\x00\x00\x00\x00")

@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases e6fe2514cbb0ff96
+send, with the loop cleared: Ok(3)
+heard: Ready(Ok((b"one", 127.0.0.1:<p1>)))
+send, with a TTL of 0 as well: Ok(3)
+heard: Ready(Ok((b"two", 127.0.0.1:<p1>)))

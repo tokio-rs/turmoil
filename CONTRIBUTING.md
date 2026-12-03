@@ -12,6 +12,7 @@ crates/
   turmoil-fs/        # simulated filesystem
   turmoil-io-uring/  # simulated io_uring (optional fs feature)
 examples/            # non-published example crates
+oracle/              # non-published oracle tests: real Tokio recorded, the shims replayed
 ```
 
 ## Local checks
@@ -21,17 +22,24 @@ Before opening a PR, run:
 ```sh
 cargo fmt --check
 cargo clippy -p turmoil -p turmoil-net -p turmoil-fs -p turmoil-io-uring --all-targets -- --deny warnings
+cargo clippy -p turmoil-oracle --all-features --all-targets -- --deny warnings
 cargo test --workspace
 cargo test --workspace --features regex
 cargo test -p turmoil --features unstable-fs --test fs
 cargo test -p turmoil --features unstable-io_uring --test fs --test io_uring_conformance
 cargo test -p turmoil --features unstable-barriers --test barriers
 cargo test -p turmoil --features real-fs-conformance --test fs_conformance
+cargo test -p turmoil-oracle --all-features --no-fail-fast
 RUSTFLAGS=--cfg=parity_io_uring cargo check -p turmoil --features unstable-io_uring --tests
 RUSTFLAGS=--cfg=parity_fs cargo check -p turmoil --features unstable-fs --tests
 ```
 
 Public-API drift on `turmoil` is gated by `cargo-check-external-types` in CI.
+
+A change to how a shim behaves may close a gap that the oracle tests have on
+file, or open one. `oracle/README.md` says what to do then, and how to hold
+the snapshots to real Tokio again (`-- --ignored`). The oracle crate is
+Linux: elsewhere it builds, and has no tests.
 
 ## Commit style
 

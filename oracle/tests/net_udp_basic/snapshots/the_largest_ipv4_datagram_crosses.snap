@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases ad6b48eea00aabd0
+the sender: 127.0.0.1:<p1>
+the largest: <65507 bytes, fnv 6f3658087858e8c4>
+send_to: Ok(65507)
+received: Ready(Ok((<65507 bytes, fnv 6f3658087858e8c4>, 127.0.0.1:<p1>)))
+one byte more: Err(Uncategorized/EMSGSIZE)
+received: Pending

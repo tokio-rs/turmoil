@@ -1,0 +1,6 @@
+# deferred-write-error: tokio takes a write with Ok and its shutdown, which is a flush, reports the failure; the shim writes inside poll_write and fails the write itself, and its poll_shutdown returns Ok whatever came before (crates/turmoil-fs/src/shim/tokio/fs/mod.rs:478)
+- write: Ok(())
+- shutdown: Err(Uncategorized/EBADF)
++ write: Err(Uncategorized/EBADF)
++ shutdown: Ok(())
+  shutdown again: Ok(())

@@ -1,0 +1,8 @@
+# udp-no-icmp: Linux keeps the ICMP port unreachable of a closed port as an error of the socket, which the first send after connecting again reports as ConnectionRefused in place of sending; turmoil drops the datagram to the closed port in silence, so that send goes out (crates/turmoil-net/src/kernel/udp.rs:235)
+  send: Ok(3)
+  connect again: Ok(())
+- the next send: Err(ConnectionRefused)
++ the next send: Ok(3)
+  the send after: Ok(5)
+- the peer, recv: Ready(Ok(b"three"))
++ the peer, recv: Ready(Ok(b"two"))

@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 83f96c75adc24740
+open: Err(NotFound/ENOENT)
+open to write: Err(NotFound/ENOENT)
+create_new: Err(AlreadyExists/EEXIST)
+what is left: ["link -> target"]
+create: Ok(())
+create below a directory that is missing: Err(NotFound/ENOENT)
+create by a link to a whole path: Ok(())
+what is left then: ["far -> missing/target", "link -> target", "other 644 x1 b\"\"", "target 644 x1 b\"\"", "whole -> <root>/other"]

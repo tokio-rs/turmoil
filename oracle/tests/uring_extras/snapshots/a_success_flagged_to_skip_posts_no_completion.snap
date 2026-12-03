@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases d6ccab4eae8776b5
+submit a nop to skip, a nop, and a failure to skip: Ok(3)
+user_data and result: [(2, 0), (3, -EBADF)]
+another completion: Pending

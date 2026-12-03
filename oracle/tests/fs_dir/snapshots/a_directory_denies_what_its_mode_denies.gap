@@ -1,0 +1,16 @@
+# no-permission-checks: Linux refuses one who is not root an entry made in or removed from a directory whose mode gives no write permission, and a listing of one whose mode gives no read permission, with EACCES; the shim stores the mode and never looks at it, so the entries are made and removed and the directory is listed (crates/turmoil-fs/src/tree.rs:946)
+- create_dir in one without write: Err(PermissionDenied/EACCES)
+- remove_dir in it: Err(PermissionDenied/EACCES)
+- remove_dir_all of it: Err(PermissionDenied/EACCES)
+- its listing: Ok(["sub"])
+- two deep, with a mode without write: Err(PermissionDenied/EACCES)
+- read_dir of one without read: Err(PermissionDenied/EACCES)
++ create_dir in one without write: Ok(())
++ remove_dir in it: Ok(())
++ remove_dir_all of it: Ok(())
++ its listing: Err(NotFound/ENOENT)
++ two deep, with a mode without write: Ok(())
++ read_dir of one without read: Ok(["sub"])
+  create_dir in it: Ok(())
+- what is left: ["made/ 500", "unreadable/ 755", "unreadable/new/ 755", "unreadable/sub/ 755", "unwritable/ 755", "unwritable/sub/ 755"]
++ what is left: ["made/ 500", "made/deep/ 500", "unreadable/ 755", "unreadable/new/ 755", "unreadable/sub/ 755"]

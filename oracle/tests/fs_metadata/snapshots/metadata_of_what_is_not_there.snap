@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+a name that nothing has: Err(NotFound/ENOENT)
+by symlink_metadata: Err(NotFound/ENOENT)
+a name below a file: Err(NotADirectory/ENOTDIR)
+by symlink_metadata: Err(NotADirectory/ENOTDIR)
+a file with a slash after it: Err(NotADirectory/ENOTDIR)
+by symlink_metadata: Err(NotADirectory/ENOTDIR)

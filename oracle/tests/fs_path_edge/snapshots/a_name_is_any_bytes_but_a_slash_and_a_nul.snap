@@ -1,0 +1,13 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 41b090ad525c99c6
+the names: Ok([" ", "-rf", "...", "File", "a\\b", "e\u{301}", "file", "new\nline", "é"])
+three dots: Ok(b"...")
+a space: Ok(b" ")
+a dash first: Ok(b"-rf")
+a backslash: Ok(b"a\\b")
+a new line: Ok(b"new\nline")
+upper case: Ok(b"File")
+lower case: Ok(b"file")
+an accent in one character: Ok(b"\xc3\xa9")
+an accent after its letter: Ok(b"e\xcc\x81")
+another case yet: Err(NotFound/ENOENT)

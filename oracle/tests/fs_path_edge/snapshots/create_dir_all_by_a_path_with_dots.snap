@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 41b090ad525c99c6
+a way round: Ok(())
+a longer way round: Ok(())
+a dot on the way: Ok(())
+two dots at the end: Ok(())
+a dot at the end: Err(NotFound/ENOENT)
+all of it, by a builder: Ok(())
+what is left: ["a/ 755", "b/ 755", "c/ 755", "c/d/ 755", "e/ 755", "f/ 755", "f/g/ 755", "h/ 755", "j/ 755", "j/k/ 755", "j/l/ 755"]

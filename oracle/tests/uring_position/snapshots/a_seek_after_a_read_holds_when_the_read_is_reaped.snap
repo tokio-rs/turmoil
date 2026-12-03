@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases ef69bf8a1ad0c954
+seek to 4: Ok(4)
+seek to 0 after the read: Ok(0)
+read 2 at the position: (2, b"45")
+position with the read reaped: Ok(0)

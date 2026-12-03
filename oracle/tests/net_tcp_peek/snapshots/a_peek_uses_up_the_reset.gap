@@ -1,0 +1,8 @@
+# sticky-reset: Linux tells a reset once, here to the first peek, and from then on a peek and a read find the end of the stream; turmoil keeps the error on the connection and fails every later peek and read with it (crates/turmoil-net/src/kernel/tcp.rs:732)
+  peek: Err(ConnectionReset)
+- peek again: Ok(b"")
+- poll_peek: Ready(Ok(b""))
+- read: Ok(b"")
++ peek again: Err(ConnectionReset)
++ poll_peek: Ready(Err(ConnectionReset))
++ read: Err(ConnectionReset)

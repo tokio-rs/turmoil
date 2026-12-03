@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 404e4e410dcef57f
+push fsync and write: [Ok(()), Ok(())]
+submit fsync and write: Ok(1)
+fsync and write: [-EOPNOTSUPP]
+left in the queue: 1
+submit what was left: Ok(1)
+what was left: [5]
+the file: Ok(b"hello")

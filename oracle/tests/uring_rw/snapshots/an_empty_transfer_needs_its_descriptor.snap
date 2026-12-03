@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases b9d3b33d36d68488
+read a directory, at 0 and at its position: [0, 0]
+write to what is open to write: 0
+read what is open to write: -EBADF
+write to what is open to read: -EBADF
+read and write what is not open: [-EBADF, -EBADF]

@@ -1,0 +1,21 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 41b090ad525c99c6
+metadata: Ok("a directory")
+canonicalize: Ok("<root>/dir")
+the paths of its entries: Ok(["<root>/dir/./file"])
+read through dots: Ok(b"hello")
+open: Ok(())
+create: Err(IsADirectory/EISDIR)
+create_new: Err(AlreadyExists/EEXIST)
+create_dir: Err(AlreadyExists/EEXIST)
+create_dir_all: Ok(())
+symlink at it: Err(AlreadyExists/EEXIST)
+hard_link to it: Err(AlreadyExists/EEXIST)
+remove_file: Err(IsADirectory/EISDIR)
+remove_dir: Err(InvalidInput/EINVAL)
+rename from it: Err(ResourceBusy/EBUSY)
+rename to it: Err(ResourceBusy/EBUSY)
+a dot below nothing: Err(NotFound/ENOENT)
+create_dir there: Err(NotFound/ENOENT)
+remove_dir_all: Err(InvalidInput/EINVAL)
+what is left: ["dir/ 755"]

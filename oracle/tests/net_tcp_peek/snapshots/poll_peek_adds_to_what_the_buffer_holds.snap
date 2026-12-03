@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases b32071df00e70b2a
+with room for all: Ready(Ok(5))
+the buffer: b"kept:hello"
+with room for two: Ready(Ok(2))
+the buffer: b"kept:hellohe"
+with no room: Ready(Ok(0))
+the buffer: b"kept:hellohe"

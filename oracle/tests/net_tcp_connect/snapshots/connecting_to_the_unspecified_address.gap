@@ -1,0 +1,5 @@
+# unspecified-destination: Linux takes 0.0.0.0 and :: as a destination for the loopback of the family; turmoil takes them for addresses beyond the host, finds no source address for them and says AddrNotAvailable (crates/turmoil-net/src/kernel/tcp.rs:847)
+- 0.0.0.0 leads to: Ok(127.0.0.1)
+- :: leads to: Ok(::1)
++ 0.0.0.0 leads to: Err(AddrNotAvailable)
++ :: leads to: Err(AddrNotAvailable)

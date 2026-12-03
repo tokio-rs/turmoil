@@ -1,0 +1,12 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 83f96c75adc24740
+with nothing set: Err(InvalidInput)
+a: Ok(())
+b: Ok(())
+a again: Err(AlreadyExists/EEXIST)
+a, without create_new: Ok(())
+a, by a clone from before: Err(AlreadyExists/EEXIST)
+a, with O_DIRECTORY: Err(NotADirectory/ENOTDIR)
+a, with O_NOFOLLOW: Ok(())
+a, by the default: Err(InvalidInput)
+what is left: ["a 644 x1 b\"\"", "b 644 x1 b\"\""]

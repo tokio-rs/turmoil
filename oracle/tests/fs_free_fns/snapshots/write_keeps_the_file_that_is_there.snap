@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases f854dccdfc0578b1
+write: Ok(())
+the same file: true
+what is left: ["file 600 x2 b\"new\"", "other 600 x2 b\"new\""]

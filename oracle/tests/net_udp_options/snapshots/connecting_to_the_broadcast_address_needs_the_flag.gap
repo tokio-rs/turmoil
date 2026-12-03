@@ -1,0 +1,7 @@
+# udp-connect-unchecked: Linux routes the peer of a UDP connect and denies a broadcast address without SO_BROADCAST, EACCES; turmoil's connect only stores the peer (crates/turmoil-net/src/kernel/mod.rs:547)
+- without the flag: Err(PermissionDenied)
+- the peer: Err(NotConnected)
++ without the flag: Ok(())
++ the peer: Ok(255.255.255.255:<p1>)
+  with it: Ok(())
+  the peer: Ok(255.255.255.255:<p1>)

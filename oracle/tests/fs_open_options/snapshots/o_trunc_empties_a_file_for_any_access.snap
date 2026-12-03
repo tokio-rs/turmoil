@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 83f96c75adc24740
+read: (Ok(()), Ok(b""))
+write: (Ok(()), Ok(b""))
+append: (Ok(()), Ok(b""))
+a directory: Err(IsADirectory/EISDIR)
+a missing path: Err(NotFound/ENOENT)

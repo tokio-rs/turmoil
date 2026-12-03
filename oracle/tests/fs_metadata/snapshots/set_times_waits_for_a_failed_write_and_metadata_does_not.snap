@@ -1,0 +1,12 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+write to a file open to read: Ok(())
+metadata: Ok(5)
+flush: Err(Uncategorized/EBADF)
+write again: Ok(())
+set_permissions: Ok(())
+flush after that: Err(Uncategorized/EBADF)
+write once more: Ok(())
+set_modified: Ok(())
+flush after that one: Err(Uncategorized)
+the file: Ok(b"hello")

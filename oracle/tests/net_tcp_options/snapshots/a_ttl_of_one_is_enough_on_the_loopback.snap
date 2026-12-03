@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases c3d6d26c7e4a9e18
+set the listener to 1: Ok(())
+set the client to 1: Ok(())
+set the server to 1: Ok(())
+write: Ok(())
+read: Ok(b"ping")
+write back: Ok(())
+read back: Ok(b"pong")

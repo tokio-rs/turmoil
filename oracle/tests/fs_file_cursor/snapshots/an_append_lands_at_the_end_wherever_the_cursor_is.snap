@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 414c98b24a1534b8
+the cursor at first: Ok(0)
+write: Ok(())
+the cursor after the write: Ok(12)
+seek: Ok(3)
+write there: Ok(())
+the cursor after that: Ok(14)
+flush: Ok(())
+the file: Ok(b"0123456789abcd")

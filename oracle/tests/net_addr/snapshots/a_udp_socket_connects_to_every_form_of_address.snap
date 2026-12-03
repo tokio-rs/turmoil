@@ -1,0 +1,14 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cf7c27cb47bebde6
+SocketAddr: Ok(127.0.0.1:<p1>)
+SocketAddrV4: Ok(127.0.0.1:<p1>)
+SocketAddrV6: Ok([::1]:<p1>)
+(IpAddr, u16): Ok(127.0.0.1:<p1>)
+(Ipv4Addr, u16): Ok(127.0.0.1:<p1>)
+(Ipv6Addr, u16): Ok([::1]:<p1>)
+&str: Ok(127.0.0.1:<p1>)
+&str, of IPv6: Ok([::1]:<p1>)
+String: Ok(127.0.0.1:<p1>)
+(&str, u16): Ok(127.0.0.1:<p1>)
+(&str, u16), of IPv6: Ok([::1]:<p1>)
+(String, u16): Ok(127.0.0.1:<p1>)

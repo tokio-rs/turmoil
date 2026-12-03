@@ -1,0 +1,12 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases c18880175a3742d5
+the stream, of itself: Ok(127.0.0.1:<p1>)
+the stream, of its peer: Ok(127.0.0.1:<p2>)
+the borrowed read half, of itself: Ok(127.0.0.1:<p1>)
+the borrowed read half, of its peer: Ok(127.0.0.1:<p2>)
+the borrowed write half, of itself: Ok(127.0.0.1:<p1>)
+the borrowed write half, of its peer: Ok(127.0.0.1:<p2>)
+the owned read half, of itself: Ok(127.0.0.1:<p1>)
+the owned read half, of its peer: Ok(127.0.0.1:<p2>)
+the owned write half, of itself: Ok(127.0.0.1:<p1>)
+the owned write half, of its peer: Ok(127.0.0.1:<p2>)

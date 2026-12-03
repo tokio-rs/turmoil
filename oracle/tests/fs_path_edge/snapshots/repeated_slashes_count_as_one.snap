@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 41b090ad525c99c6
+read: Ok(b"hello")
+canonicalize: Ok("<root>/dir/file")
+write: Ok(())
+create_dir: Ok(())
+rename: Ok(())
+read_dir: Ok(["moved"])
+remove_file: Ok(())
+the paths of the entries after two slashes: Ok(["<root>/dir//sub"])
+what is left: ["dir/ 755", "dir/sub/ 755", "dir/sub/moved 644 x1 b\"new\""]

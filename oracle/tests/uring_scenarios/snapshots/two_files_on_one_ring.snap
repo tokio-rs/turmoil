@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 273ff98e6f800749
+writes to the one and the other in turns: [10, 11, 8, 9]
+a read of the right one and of the left: [20, 18]
+what they read: (b"right one, right two....", b"left one, left two......")
+the left file: Ok(b"left one, left two")
+the right file: Ok(b"right one, right two")

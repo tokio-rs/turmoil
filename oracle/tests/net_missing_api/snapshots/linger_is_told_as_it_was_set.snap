@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a9c98284338bf296
+at first: Ok(None)
+set to two seconds: Ok(())
+then: Ok(Some(2s))
+set to half a second: Ok(())
+then: Ok(Some(0ns))
+set to none: Ok(())
+then: Ok(None)
+set to zero: Ok(())
+then: Ok(Some(0ns))

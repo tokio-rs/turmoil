@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases b9d3b33d36d68488
+write at four gigabytes and 3: 2
+the length of the file: Ok(4294967301)
+read at 1, and at four gigabytes and 1: [6, 4]
+what they read: (b"123456", b"\x00\x00ab..")

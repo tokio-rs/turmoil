@@ -1,0 +1,10 @@
+# transfer-runs-at-reap: the kernel has made a transfer, and moved the position past it, by the time it posts the completion, so std and the next transfer find the position there; turmoil takes the position for a transfer when it is submitted but runs the transfer, and moves the position, only when its completion is reaped, so until then the position stays and the second read starts where the first did (crates/turmoil-io-uring/src/cqueue.rs:113)
+- position with a read of 2 complete: Ok(2)
+- position with another complete: Ok(4)
++ position with a read of 2 complete: Ok(0)
++ position with another complete: Ok(0)
+  the reads: [2, 2]
+- what they read: (b"01", b"23")
+- position with both reaped: Ok(4)
++ what they read: (b"01", b"01")
++ position with both reaped: Ok(2)

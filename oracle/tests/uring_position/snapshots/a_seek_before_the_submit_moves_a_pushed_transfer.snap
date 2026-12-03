@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases ef69bf8a1ad0c954
+seek to 5 after the push: Ok(5)
+read 4 at the position: (4, b"5678")
+position: Ok(9)

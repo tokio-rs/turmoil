@@ -1,0 +1,13 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases d07757f2a3f02f3d
+a directory that holds a file: Err(DirectoryNotEmpty/ENOTEMPTY)
+a directory that holds a directory: Err(DirectoryNotEmpty/ENOTEMPTY)
+a file: Err(NotADirectory/ENOTDIR)
+the file, with a slash: Err(NotADirectory/ENOTDIR)
+a link to an empty directory: Err(NotADirectory/ENOTDIR)
+the link, with a slash: Err(NotADirectory/ENOTDIR)
+an empty directory by its dot: Err(InvalidInput/EINVAL)
+a missing name: Err(NotFound/ENOENT)
+below a file: Err(NotADirectory/ENOTDIR)
+no path at all: Err(NotFound/ENOENT)
+what is left: ["dir/ 755", "dir/file 644 x1 b\"kept\"", "link -> outer/empty", "outer/ 755", "outer/empty/ 755"]

@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases ffc9e8a539296b65
+before a datagram: Pending
+woken: true
+try_recv: Ok(b"hello")
+try_recv again: Err(WouldBlock)
+once the datagram is taken: Ready(Ok(EMPTY))

@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 414c98b24a1534b8
+read four through the first: Ok(b"0123")
+the cursor of the second: Ok(0)
+write through the first: Ok(())
+flush: Ok(())
+write through the second: Ok(())
+flush that: Ok(())
+the cursor of the first: Ok(6)
+and of the second: Ok(2)
+the file: Ok(b"ab23AB6789")

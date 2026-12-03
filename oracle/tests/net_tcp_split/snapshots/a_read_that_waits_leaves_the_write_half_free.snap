@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases c18880175a3742d5
+a read with nothing sent: Pending
+a write meanwhile: Ok(())
+the peer reads: Ok(b"ping")
+the peer answers: Ok(())
+the read is woken: true
+the read: Ready(Ok(4))
+what it read: b"pong"

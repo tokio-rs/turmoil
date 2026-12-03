@@ -1,0 +1,5 @@
+# no-vectored-write: tokio hands every slice of a vectored write to one writev; the shim leaves the default poll_write_vectored of AsyncWrite, which writes the first slice that is not empty and no more (crates/turmoil-net/src/shim/tokio/net/tcp/stream.rs:362)
+- write_vectored: Ok(13)
+- what the peer reads: Ok(b"one two three")
++ write_vectored: Ok(4)
++ what the peer reads: Ok(b"one ")

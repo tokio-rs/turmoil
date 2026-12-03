@@ -1,0 +1,5 @@
+# udp-connect-unchecked: Linux routes the peer of a UDP connect, and fails with ENETUNREACH on a host that has no route to it; turmoil's connect only stores the peer, whatever address a bound socket is given (crates/turmoil-net/src/kernel/mod.rs:553)
+- connect: Err(NetworkUnreachable)
+- peer_addr: Err(NotConnected)
++ connect: Ok(())
++ peer_addr: Ok(192.0.2.1:<p1>)

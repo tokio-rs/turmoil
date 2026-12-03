@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases d07757f2a3f02f3d
+three below one that is there: Ok(())
+through the two dots of a missing one: Ok(())
+with a slash after the last name: Ok(())
+what is left: ["a/ 755", "a/b/ 755", "a/b/c/ 755", "a/b/c/d/ 755", "e/ 755", "e/f/ 755", "e/g/ 755", "h/ 755", "h/i/ 755"]

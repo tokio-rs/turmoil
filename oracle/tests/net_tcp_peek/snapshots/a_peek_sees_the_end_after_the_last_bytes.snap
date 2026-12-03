@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases b32071df00e70b2a
+peek: Ok(b"bye")
+peek again: Ok(b"bye")
+read: Ok(b"bye")
+peek at the end: Ok(b"")
+and again: Ok(b"")
+poll_peek: Ready(Ok(b""))
+read at the end: Ok(b"")
+peek after that: Ok(b"")

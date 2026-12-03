@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 273ff98e6f800749
+the writes and fsyncs of one writer: [8, 0, 8, 0, 6, 0]
+those of the other: [8, 0, 8, 0, 6, 0]
+the log of the one: Ok(b"put a 1\nput b 2\ndel a\n")
+the log of the other: Ok(b"put a 1\nput b 2\ndel a\n")

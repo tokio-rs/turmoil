@@ -1,0 +1,5 @@
+# no-route-error-kind: Linux has no route from a host with only a loopback to an address beyond it and says NetworkUnreachable; turmoil looks for a source address on the link, finds none and says AddrNotAvailable (crates/turmoil-net/src/kernel/tcp.rs:859)
+- to 192.0.2.1: Err(NetworkUnreachable)
+- to 2001:db8::1: Err(NetworkUnreachable)
++ to 192.0.2.1: Err(AddrNotAvailable)
++ to 2001:db8::1: Err(AddrNotAvailable)

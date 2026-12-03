@@ -1,0 +1,7 @@
+# not-a-ring-is-not-found: Tokio fails with what epoll says of the descriptor, EPERM for a file or a directory, which cannot be polled, and EBADF for no descriptor; turmoil looks the descriptor up among the rings of the host and says NotFound, an error with no number, for all three (crates/turmoil-io-uring/src/host.rs:164)
+- of a file: Err(PermissionDenied/EPERM)
+- of a directory: Err(PermissionDenied/EPERM)
+- of no descriptor: Err(Uncategorized/EBADF)
++ of a file: Err(NotFound)
++ of a directory: Err(NotFound)
++ of no descriptor: Err(NotFound)

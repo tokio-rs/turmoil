@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases b9d3b33d36d68488
+read at -2, and at the lowest offset: [-EINVAL, -EINVAL]
+write there: [-EINVAL, -EINVAL]
+read nothing there: [-EINVAL, -EINVAL]
+write nothing there: [-EINVAL, -EINVAL]
+read and write nothing at -1: [0, 0]
+the buffers: [b"....", b"...."]
+the file: Ok(b"0123456789")

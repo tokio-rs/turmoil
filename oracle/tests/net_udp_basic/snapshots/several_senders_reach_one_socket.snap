@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases ad6b48eea00aabd0
+first: 127.0.0.1:<p1>
+second: 127.0.0.1:<p2>
+third: 127.0.0.1:<p3>
+received: Ok((b"first", 127.0.0.1:<p1>))
+received: Ok((b"second", 127.0.0.1:<p2>))
+received: Ok((b"third", 127.0.0.1:<p3>))

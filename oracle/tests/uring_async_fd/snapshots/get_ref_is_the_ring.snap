@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases d4ec94d332f5b803
+get_ref and the AsyncFd have its descriptor: (true, true)
+entries, for submissions and for completions: (8, 16)
+submit a write through it: Ok(1)
+the completion: [5]

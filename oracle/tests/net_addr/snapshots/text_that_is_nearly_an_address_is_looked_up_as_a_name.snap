@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cf7c27cb47bebde6
+a part past 255: Err(Uncategorized)
+nothing before the port: Err(Uncategorized)
+a space before it: Err(Uncategorized)
+a URL: Err(Uncategorized)
+brackets in a (&str, u16): Err(Uncategorized)
+an address of IPv6, bare: Err(Uncategorized)

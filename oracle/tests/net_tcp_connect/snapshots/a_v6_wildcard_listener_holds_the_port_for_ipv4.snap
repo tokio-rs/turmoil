@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 2a206a35093593bd
+::1: Err(AddrInUse)
+0.0.0.0: Err(AddrInUse)
+127.0.0.1: Err(AddrInUse)
+[::], beside a listener on 127.0.0.1: Err(AddrInUse)

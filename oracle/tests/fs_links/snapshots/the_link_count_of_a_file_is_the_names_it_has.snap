@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+a new file: Ok(1)
+with a symbolic link to it: Ok(1)
+with a hard link: Ok(2)
+with a third name, made of the second: Ok(3)
+with the third renamed: Ok(3)
+with the first name removed: Ok(2)

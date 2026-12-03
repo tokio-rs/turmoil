@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases ef69bf8a1ad0c954
+seek the reader to 4: Ok(4)
+seek the writer to 6: Ok(6)
+write through the reader: -EBADF
+read through the writer: (-EBADF, b"")
+their positions: [Ok(4), Ok(6)]
+the file: Ok(b"0123456789")

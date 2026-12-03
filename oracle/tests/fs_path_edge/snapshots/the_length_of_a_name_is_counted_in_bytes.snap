@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 41b090ad525c99c6
+85 signs of three bytes: Ok(())
+86 of them: Err(InvalidFilename/ENAMETOOLONG)
+127 letters of two bytes and one of one: Ok(())
+128 letters of two bytes: Err(InvalidFilename/ENAMETOOLONG)
+the characters and the bytes of each name: Ok([(128, 255), (85, 255)])

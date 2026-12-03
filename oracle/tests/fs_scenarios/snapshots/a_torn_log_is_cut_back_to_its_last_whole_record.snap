@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+the records, and where they end: Ok(([b"set a=1", b"set b=2"], 22))
+the length of the log: Ok(28)
+cut the log back: Ok(())
+log a record: Ok(())
+the records then: Ok(([b"set a=1", b"set b=2", b"set c=3"], 33))

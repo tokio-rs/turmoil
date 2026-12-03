@@ -1,0 +1,12 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+set_times with both: Ok(())
+accessed and modified: ((1000000000, 1), (1500000000, 500000000))
+with accessed alone: Ok(())
+accessed and modified: ((2000000000, 999999999), (1500000000, 500000000))
+with modified alone: Ok(())
+accessed and modified: ((2000000000, 999999999), (1234567890, 123456789))
+with neither: Ok(())
+accessed and modified: ((2000000000, 999999999), (1234567890, 123456789))
+on a directory: Ok(())
+accessed and modified: ((1000000000, 1), (1500000000, 500000000))

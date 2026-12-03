@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+through a handle open to read: Ok(())
+the mode by the path: Ok(100600)
+every bit taken away: Ok(())
+the mode by the handle: 100000
+read through the handle: Ok(b"hello")
+once the file has no name: Ok(())
+the mode by the handle then: 100640
+through a handle on a directory: Ok(())
+the mode of the directory: Ok(40700)

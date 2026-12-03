@@ -1,0 +1,7 @@
+# deferred-write-error: tokio takes a write with Ok, makes it on a thread and reports its failure at the next flush, once; the shim writes inside poll_write and fails the write itself, so its flush has nothing to report (crates/turmoil-fs/src/shim/tokio/fs/mod.rs:478)
+- write: Ok(2)
+- flush: Err(Uncategorized/EBADF)
++ write: Err(Uncategorized/EBADF)
++ flush: Ok(())
+  flush again: Ok(())
+  the file: Ok(b"0123456789")

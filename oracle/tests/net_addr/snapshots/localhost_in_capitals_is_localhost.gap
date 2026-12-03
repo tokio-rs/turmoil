@@ -1,0 +1,5 @@
+# name-case: real resolves a name whatever its case, and turmoil compares names byte for byte, localhost as well as the names of its hosts, so in capitals it is NotFound (crates/turmoil-net/src/dns.rs:72)
+- LOCALHOST: Ok(true)
+- LocalHost: Ok(true)
++ LOCALHOST: Err(NotFound)
++ LocalHost: Err(NotFound)

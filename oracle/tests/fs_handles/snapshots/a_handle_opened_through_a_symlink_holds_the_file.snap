@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 73a5286f49d72a79
+is a symlink: false
+remove the link: Ok(())
+link to another file: Ok(())
+write: Ok(())
+flush: Ok(())
+one file: true
+what is left: ["file 644 x1 b\"ab23456789\"", "link -> other", "other 644 x1 b\"other\""]

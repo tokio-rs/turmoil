@@ -1,0 +1,8 @@
+# option-family: an IPv6 socket of Linux takes the IPv4 options as well, and joins an IPv4 group; turmoil refuses a group that is not of the socket's family with InvalidInput (crates/turmoil-net/src/kernel/udp.rs:367)
+  its ttl: Ok(64)
+  its multicast ttl: Ok(1)
+  its multicast loop: Ok(true)
+- join a group: Ok(())
+- leave it: Ok(())
++ join a group: Err(InvalidInput)
++ leave it: Err(InvalidInput)

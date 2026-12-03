@@ -1,0 +1,5 @@
+# loopback-cast-route: Linux has no route to an IPv6 group on a host with only a loopback, so it finds no interface for index 0 to join on, ENODEV, and no way to send to the group, ENETUNREACH; turmoil takes the loopback for the default multicast route, joins on it and sends by it (crates/turmoil-net/src/kernel/interface.rs:95, used at crates/turmoil-net/src/kernel/mod.rs:380 and crates/turmoil-net/src/kernel/udp.rs:79)
+- join on 0: Err(Uncategorized/ENODEV)
+- send to the group: Err(NetworkUnreachable)
++ join on 0: Ok(())
++ send to the group: Ok(5)

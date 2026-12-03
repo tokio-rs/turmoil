@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a9c98284338bf296
+at first: Ok(0)
+set to 16: Ok(())
+then: Ok(16)
+set to 255: Ok(())
+then: Ok(255)
+set to 256 + 16: Ok(())
+then: Ok(16)
+set by the old name: Ok(())
+then, by the old name: Ok(8)

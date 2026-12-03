@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases c18880175a3742d5
+try_write: Err(WouldBlock)
+writable: Pending
+the peer writes: Ok(())
+the read half reads: Ok(b"ping")
+the peer reads all of it: Ok(true)
+the wait is woken: true
+writable, after that: Ready(Ok(()))
+try_write, after that: Ok(4)

@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 73a5286f49d72a79
+links: 1
+remove: Ok(())
+links once removed: 0
+is a file: true
+length: 10
+mode: 100644
+changed later: true
+modified later: false
+by the path: Err(NotFound/ENOENT)

@@ -1,0 +1,14 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 55e8ac6f0e3d8c3d
+asked for 1: Ok((1, 2))
+asked for 2: Ok((2, 4))
+asked for 3: Ok((4, 8))
+asked for 4: Ok((4, 8))
+asked for 5: Ok((8, 16))
+asked for 8: Ok((8, 16))
+asked for 100: Ok((128, 256))
+asked for 1000: Ok((1024, 2048))
+asked for 4096: Ok((4096, 8192))
+asked for 32768: Ok((32768, 65536))
+a builder, asked for 3: Ok((4, 8))
+a builder, asked for 64: Ok((64, 128))

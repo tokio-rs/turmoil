@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 414c98b24a1534b8
+seek, open to read: Ok(3)
+write and flush: Err(Uncategorized/EBADF)
+the cursor: Ok(3)
+seek, open to write: Ok(3)
+read: Err(Uncategorized/EBADF)
+the cursor then: Ok(3)

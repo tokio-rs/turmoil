@@ -1,0 +1,6 @@
+# sticky-reset: real reports a reset once, here to the first try_read, after which reads find the end of the stream and writes are broken pipes, where turmoil keeps the error on the connection and reports it on every later read and write (crates/turmoil-net/src/kernel/tcp.rs:894)
+  try_read: Err(ConnectionReset)
+- try_read, again: Ok(0)
+- try_write: Err(BrokenPipe)
++ try_read, again: Err(ConnectionReset)
++ try_write: Err(ConnectionReset)

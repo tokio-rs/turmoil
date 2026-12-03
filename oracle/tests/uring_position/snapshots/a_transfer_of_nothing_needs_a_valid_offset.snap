@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases ef69bf8a1ad0c954
+read nothing at the greatest offset: 0
+write nothing at the greatest offset: 0
+read nothing at 1 past the greatest offset: -EINVAL
+write nothing at 1 past the greatest offset: -EINVAL
+read nothing at offset -2: -EINVAL
+write nothing at offset -2: -EINVAL

@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a9c98284338bf296
+the sender: Ok(127.0.0.1:<p1>)
+poll_peek with nothing sent: Pending
+woken once one has arrived: true
+poll_peek: Ready(Ok(b"hello"))
+poll_peek_from: Ready(Ok((b"hello", 127.0.0.1:<p1>)))
+poll_peek_sender: Ready(Ok(127.0.0.1:<p1>))
+receive: Ok((b"hello", 127.0.0.1:<p1>))

@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a508653f7efd033c
+set_linger to 1.5s: Ok(())
+linger: Ok(Some(1s))
+set_linger to none: Ok(())
+linger after: Ok(None)

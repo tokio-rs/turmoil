@@ -1,0 +1,8 @@
+# zero-length-io: tokio's write of no bytes makes no system call and is Ok(0); the shim passes it to the simulated write, which checks first that the descriptor is open to write and fails with EBADF (crates/turmoil-fs/src/shim/tokio/fs/mod.rs:478)
+  write nothing: Ok(0)
+  write_all of nothing: Ok(())
+  flush: Ok(())
+- through a file open to read: Ok(0)
++ through a file open to read: Err(Uncategorized/EBADF)
+  flush that: Ok(())
+  the file: Ok(b"0123456789")

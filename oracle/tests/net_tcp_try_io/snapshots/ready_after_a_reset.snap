@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a5c96281c68de70c
+to read or to write: Ready(Ok(READABLE | WRITABLE | READ_CLOSED | WRITE_CLOSED))
+to read: Ready(Ok(READABLE | READ_CLOSED))
+to write: Ready(Ok(WRITABLE | WRITE_CLOSED))
+for an error: Ready(Ok(ERROR))

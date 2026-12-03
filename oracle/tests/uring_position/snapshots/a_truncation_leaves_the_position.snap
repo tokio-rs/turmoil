@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases ef69bf8a1ad0c954
+read 8 at the position: (8, b"01234567")
+truncate to 2: Ok(())
+position: Ok(8)
+read 4 at the position: (0, b"")
+write Z at the position: 1
+position after the write: Ok(9)
+the file: Ok(b"01\x00\x00\x00\x00\x00\x00Z")

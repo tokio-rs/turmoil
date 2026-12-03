@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 41b090ad525c99c6
+the name: "file"
+the path is too long: true
+metadata by the path: Err(InvalidFilename/ENAMETOOLONG)
+metadata of the entry: Ok("a file")
+file_type of the entry says a file: Ok(true)

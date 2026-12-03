@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases c3d6d26c7e4a9e18
+turn nodelay on, by the read half: Ok(())
+nodelay, by the write half: Ok(true)
+set the ttl to 9, by the write half: Ok(())
+ttl, by the read half: Ok(9)
+nodelay, by the stream: Ok(true)
+ttl, by the stream: Ok(9)

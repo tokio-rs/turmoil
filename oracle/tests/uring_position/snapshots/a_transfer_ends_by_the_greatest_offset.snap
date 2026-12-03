@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases ef69bf8a1ad0c954
+read 4 at 2^62: (0, b"")
+read 4 at 4 before the greatest offset: (0, b"")
+read 4 at 3 before it: (-EINVAL, b"")
+read 4 at the greatest offset: (-EINVAL, b"")
+write X at the greatest offset: -EINVAL
+write WXYZ at 2 before it: -EINVAL
+position: Ok(0)
+the file: Ok(b"0123456789")

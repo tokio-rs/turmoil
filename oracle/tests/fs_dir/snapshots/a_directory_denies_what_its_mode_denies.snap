@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases d07757f2a3f02f3d
+create_dir in one without write: Err(PermissionDenied/EACCES)
+remove_dir in it: Err(PermissionDenied/EACCES)
+remove_dir_all of it: Err(PermissionDenied/EACCES)
+its listing: Ok(["sub"])
+two deep, with a mode without write: Err(PermissionDenied/EACCES)
+read_dir of one without read: Err(PermissionDenied/EACCES)
+create_dir in it: Ok(())
+what is left: ["made/ 500", "unreadable/ 755", "unreadable/new/ 755", "unreadable/sub/ 755", "unwritable/ 755", "unwritable/sub/ 755"]

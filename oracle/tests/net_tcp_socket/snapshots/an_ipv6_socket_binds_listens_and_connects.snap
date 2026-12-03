@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a508653f7efd033c
+a new socket: Ok([::]:0)
+bind: Ok(())
+once bound: Ok([::1]:<p1>)
+the stream, of itself: Ok([::1]:<p2>)
+the stream, of its peer: Ok([::1]:<p1>)
+the listener, of who it accepted: [::1]:<p2>

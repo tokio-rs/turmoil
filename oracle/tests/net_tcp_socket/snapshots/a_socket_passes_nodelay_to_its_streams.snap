@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a508653f7efd033c
+connected, nodelay: Ok(true)
+connected, nodelay of the peer: Ok(false)
+accepted, nodelay: Ok(true)
+accepted, nodelay of the peer: Ok(false)

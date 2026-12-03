@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a9c98284338bf296
+the sender: Ok(127.0.0.1:<p1>)
+with nothing sent: Pending
+woken once one has arrived: true
+then: Ready(Ok(127.0.0.1:<p1>))
+the buffer: b"hello"

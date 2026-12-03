@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3de8afb934412e2a
+a file that takes no writes: Ok(())
+a file in a directory that takes none: Err(PermissionDenied/EACCES)
+what is left: ["closed/ 555", "closed/file 644 x1 b\"file\"", "open/ 755"]

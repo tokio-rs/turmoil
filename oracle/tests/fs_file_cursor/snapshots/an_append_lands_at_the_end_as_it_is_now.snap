@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 414c98b24a1534b8
+write once the file is longer: Ok(())
+the cursor: Ok(14)
+set_len: Ok(())
+the cursor after set_len: Ok(14)
+write once it is cut short: Ok(())
+the cursor after that: Ok(5)
+flush: Ok(())
+the file: Ok(b"012ef")

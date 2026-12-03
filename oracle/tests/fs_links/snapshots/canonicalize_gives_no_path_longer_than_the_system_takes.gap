@@ -1,0 +1,5 @@
+# canonicalize-path-length: real canonicalize is the realpath of the C library, which asks the system about each path it has come to so far, and so fails with ENAMETOOLONG where links lead to a directory whose own path has more than 4095 bytes; the shim returns the path it found however long that is, here one of 4824 bytes below the scratch directory (crates/turmoil-fs/src/tree.rs:810)
+  metadata: Ok("dir 755")
+  try_exists: Ok(true)
+- canonicalize: Err(InvalidFilename/ENAMETOOLONG)
++ canonicalize: Ok(())

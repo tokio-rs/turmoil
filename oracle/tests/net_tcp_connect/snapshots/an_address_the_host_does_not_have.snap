@@ -1,0 +1,4 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 2a206a35093593bd
+192.0.2.1: Err(AddrNotAvailable)
+2001:db8::1: Err(AddrNotAvailable)

@@ -1,0 +1,8 @@
+# empty-readv-asks-the-socket: Linux answers a readv of no bytes with 0 before it gets to the socket, so for as long as tokio takes the stream to be readable a read into no buffers is Ok(0), even once the bytes are taken; turmoil takes the stream to be readable just as long, but hands the read to its socket, which finds nothing to read and reports WouldBlock (crates/turmoil-net/src/kernel/mod.rs:668)
+  before anything is sent: Err(WouldBlock)
+  once it has arrived: Ok(0)
+  what has arrived: Ok(b"hello")
+- once that is taken: Ok(0)
++ once that is taken: Err(WouldBlock)
+  a read that would block: Err(WouldBlock)
+  after that: Err(WouldBlock)

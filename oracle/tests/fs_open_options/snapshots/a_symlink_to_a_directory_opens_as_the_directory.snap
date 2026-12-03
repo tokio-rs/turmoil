@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 83f96c75adc24740
+open: Ok(())
+open to write: Err(IsADirectory/EISDIR)
+create: Err(IsADirectory/EISDIR)
+create_new: Err(AlreadyExists/EEXIST)
+create a file below it: Ok(())
+what is left: ["dir/ 755", "dir/file 644 x1 b\"\"", "link -> dir"]

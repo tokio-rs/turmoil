@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+onto a file: Err(AlreadyExists/EEXIST)
+onto a directory: Err(AlreadyExists/EEXIST)
+onto a link to nothing: Err(AlreadyExists/EEXIST)
+in a directory that is missing: Err(NotFound/ENOENT)
+below a file: Err(NotADirectory/ENOTDIR)
+by a name with a slash after it: Err(NotFound/ENOENT)
+to no target: Err(NotFound/ENOENT)
+what is left: ["dir/ 755", "file 644 x1 b\"hello\"", "link -> nowhere"]

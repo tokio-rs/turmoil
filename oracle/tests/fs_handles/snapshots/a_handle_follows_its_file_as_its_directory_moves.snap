@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 73a5286f49d72a79
+rename the directory: Ok(())
+write: Ok(())
+flush: Ok(())
+links: Ok(1)
+by the old path: Err(NotFound/ENOENT)
+what is left: ["moved/ 755", "moved/file 644 x1 b\"ab23456789\""]

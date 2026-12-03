@@ -1,0 +1,5 @@
+# resolver-address-forms: real hands a host that std does not parse to getaddrinfo, which reads a scope after an address of IPv6, and turmoil takes only what std parses for an address and fails the rest with NotFound (crates/turmoil-net/src/shim/tokio/net/addr.rs:23)
+- a number: Ok([([::1%1]:<p1>, 0, 1)])
+- an interface: Ok([([fe80::1%1]:<p1>, 0, 1)])
++ a number: Err(NotFound)
++ an interface: Err(NotFound)

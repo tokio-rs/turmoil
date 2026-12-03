@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases bd481f8ef6fdfcf5
+one end, of itself: Ok([::1]:<p1>)
+one end, of its peer: Ok([::1]:<p2>)
+send: Ok(4)
+recv_from: Ready(Ok((b"ping", [::1]:<p1>)))

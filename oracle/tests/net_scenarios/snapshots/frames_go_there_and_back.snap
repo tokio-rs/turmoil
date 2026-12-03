@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases b09c8bcaa3f776fc
+answer: Ok(b"olleh")
+answer: Ok(b"")
+answer: Ok(<1048576 bytes, fnv 7239bb5c48a443b6>)
+the server: (3, UnexpectedEof)

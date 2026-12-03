@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+rotate the log of the writer that appends: Ok(20)
+rotate the log of the one that does not: Ok(20)
+the logs: ["appended.log 644 x1 b\"after\\n\"", "appended.log.1 644 x1 b\"before the rotation\\n\"", "written.log 644 x1 b\"\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00after\\n\"", "written.log.1 644 x1 b\"before the rotation\\n\""]

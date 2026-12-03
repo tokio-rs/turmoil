@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 55e8ac6f0e3d8c3d
+submit: Ok(2)
+completions in the queue: 2
+user_data, result, flags: [(1, -EBADF, 0), (2, -EBADF, 0)]

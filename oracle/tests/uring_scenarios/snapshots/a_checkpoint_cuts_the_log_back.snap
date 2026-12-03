@@ -1,0 +1,12 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 273ff98e6f800749
+log the changes: [8, 8, 6]
+sync the log: 0
+make them in the table: 4
+sync the table: 0
+cut the log back: Ok(())
+read the log: 0
+what the read found: b"........"
+log the next change: 8
+the log: Ok(b"put c 3\n")
+the table: Ok(b"b 2\n")
