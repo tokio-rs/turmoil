@@ -100,8 +100,17 @@ interface. An unspecified join interface selects `eth0` when it has an address
 in that family, otherwise `lo`.
 
 Rules apply once before remote fan-out; local copies bypass them. Only limited
-broadcast (`255.255.255.255`) is supported, and UDP payloads must fit the
-selected interface's MTU.
+broadcast (`255.255.255.255`) is supported.
+
+UDP datagrams larger than the interface MTU are fragmented. Each fragment
+is subject to faults independently. Reassembly accepts reordering and
+identical duplicates; conflicting overlaps discard the datagram. Defaults
+limit incomplete datagrams to 4 MiB and 1024 entries per host.
+`KernelConfig` sets these limits and the timeout in egress passes.
+Crashes discard incomplete datagrams. With
+`KernelConfig::udp_fragmentation(false)`, datagrams exceeding the MTU are
+rejected with `EMSGSIZE`. UDP payloads above 65,507 bytes for IPv4 or
+65,527 for IPv6 are always rejected.
 
 ## Rules — fault injection
 
