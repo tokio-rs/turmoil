@@ -5,8 +5,11 @@ simulated network, and a simulated filesystem behind a single `Builder` — star
 here if you want a complete simulation harness. Reach for `turmoil-net` or
 `turmoil-fs` directly if you're assembling your own runtime.
 
-Each host's TCP and UDP sockets run on [`turmoil-net`](../turmoil-net), and
-the simulated filesystem is [`turmoil-fs`](../turmoil-fs).
+Each host's TCP and UDP sockets run on [`turmoil-net`](../turmoil-net).
+
+Filesystem simulation uses [`turmoil-fs`](../turmoil-fs) behind the
+`unstable-fs` feature. Use the filesystem shims under `turmoil::fs::shim`
+to access each host's simulated filesystem.
 
 ```toml
 [dev-dependencies]
