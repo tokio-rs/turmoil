@@ -70,9 +70,22 @@ fn tcp_across_hosts() {
 }
 ```
 
-Hostnames are resolved against an in-memory DNS — each new name gets an
-IP in `192.168.0.0/16` on first sight. Pass literal `IpAddr`s if you
-need a specific address.
+Registering a hostname assigns it an IP in `192.168.0.0/16`. Socket lookups
+resolve registered names; they do not allocate addresses. Use literal IPs
+when a test needs specific addresses.
+
+## Custom harnesses
+
+`Net` manages hosts and synchronous packet routing. The harness owns time,
+scheduling, and delayed delivery:
+
+- `Net::enter` installs the network while host code runs;
+  `EnterGuard::exit` removes it while preserving state.
+- `Net::egress` drains one host's outbound packets.
+- `Net::evaluate` applies packet rules.
+- `Net::receivers` and `Net::deliver_to` allow faults per receiver.
+- `Net::reset_host` discards a host's sockets without sending FIN or RST.
+- `Net::set_resolver` supplies custom hostname resolution.
 
 ## Interfaces and UDP broadcast/multicast
 
