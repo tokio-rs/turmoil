@@ -1105,3 +1105,35 @@ fn try_recv_connected_wrong_host() -> Result {
 
     sim.run()
 }
+
+#[test]
+fn multicast_loop_follows_the_sending_socket() -> Result {
+    let mut sim = Builder::new().ip_version(IpVersion::V4).build();
+
+    let group: Ipv4Addr = "239.0.0.1".parse().unwrap();
+    sim.client("client", async move {
+        let receiver = bind_to_v4(9000).await?;
+        receiver.join_multicast_v4(group, Ipv4Addr::UNSPECIFIED)?;
+        let sender = bind_to_v4(9001).await?;
+        let mut buf = [0; 1];
+
+        // The sender opted out of the loop, so the receiver on the same
+        // host gets nothing, whatever its own flag says.
+        sender.set_multicast_loop_v4(false)?;
+        sender.send_to(&[1], (group, 9000)).await?;
+        let res = timeout(Duration::from_secs(1), receiver.recv_from(&mut buf)).await;
+        assert!(res.is_err());
+
+        // The receiver's own flag does not stop a copy from a sender that
+        // still has the loop on.
+        sender.set_multicast_loop_v4(true)?;
+        receiver.set_multicast_loop_v4(false)?;
+        sender.send_to(&[2], (group, 9000)).await?;
+        receiver.recv_from(&mut buf).await?;
+        assert_eq!([2], buf);
+
+        Ok(())
+    });
+
+    sim.run()
+}
