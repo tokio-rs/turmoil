@@ -31,6 +31,9 @@ pub(crate) struct RingState {
     /// is being torn down. The [`crate::AsyncFd`] shim
     /// awaits this to avoid spinning.
     pub(crate) cq_notify: Arc<Notify>,
+    /// The registered files. `None` until a table is registered, and then
+    /// one slot per entry, empty for a sparse one.
+    files: Option<Vec<Option<RawFd>>>,
 }
 
 impl RingState {
@@ -41,7 +44,65 @@ impl RingState {
             inflight: Vec::new(),
             ready: VecDeque::new(),
             cq_notify: Arc::new(Notify::new()),
+            files: None,
         }
+    }
+
+    /// Installs the table of registered files. A slot is `None` where the
+    /// caller passed -1.
+    pub(crate) fn register_files(&mut self, files: Vec<Option<RawFd>>) -> io::Result<()> {
+        if self.files.is_some() {
+            return Err(io::Error::from_raw_os_error(EBUSY));
+        }
+        if files.is_empty() {
+            return Err(io::Error::from_raw_os_error(EINVAL));
+        }
+        self.files = Some(files);
+        Ok(())
+    }
+
+    pub(crate) fn unregister_files(&mut self) -> io::Result<()> {
+        self.files
+            .take()
+            .map(drop)
+            .ok_or_else(|| io::Error::from_raw_os_error(ENXIO))
+    }
+
+    /// Replaces the slots from `offset` on, and returns how many were
+    /// replaced. Each file is checked by `valid`. A bad one stops the
+    /// update, which then reports what was done before it.
+    pub(crate) fn update_files(
+        &mut self,
+        offset: u32,
+        files: &[Option<RawFd>],
+        valid: impl Fn(RawFd) -> bool,
+    ) -> io::Result<usize> {
+        let table = self
+            .files
+            .as_mut()
+            .ok_or_else(|| io::Error::from_raw_os_error(ENXIO))?;
+        let end = (offset as usize)
+            .checked_add(files.len())
+            .ok_or_else(|| io::Error::from_raw_os_error(EOVERFLOW))?;
+        if end > table.len() {
+            return Err(io::Error::from_raw_os_error(EINVAL));
+        }
+        for (done, file) in files.iter().enumerate() {
+            if file.is_some_and(|fd| !valid(fd)) {
+                return match done {
+                    0 => Err(io::Error::from_raw_os_error(EBADF)),
+                    done => Ok(done),
+                };
+            }
+            table[offset as usize + done] = *file;
+        }
+        Ok(files.len())
+    }
+
+    /// The descriptor in slot `slot` of the registered files.
+    pub(crate) fn registered(&self, slot: i32) -> Option<RawFd> {
+        let slot = usize::try_from(slot).ok()?;
+        self.files.as_ref()?.get(slot).copied().flatten()
     }
 
     /// Schedule an op to complete at `when`.
@@ -180,6 +241,8 @@ pub(crate) enum PendingApply {
     Transfer(Issued),
     Fsync {
         fd: RawFd,
+        /// Make the data durable only, as `fdatasync(2)` does.
+        data_only: bool,
     },
     /// Posted by `cancel()` and unsupported-op paths.
     ImmediateError(i32),
@@ -189,7 +252,7 @@ impl PendingApply {
     pub(crate) fn execute(self, fs: &mut FsState) -> i32 {
         match self {
             Self::Transfer(io) => cqe_result(io.execute(fs)),
-            Self::Fsync { fd } => exec_fsync(fs, fd),
+            Self::Fsync { fd, data_only } => exec_fsync(fs, fd, data_only),
             Self::ImmediateError(result) => result,
         }
     }
@@ -290,12 +353,17 @@ impl Issued {
     }
 }
 
-fn exec_fsync(fs: &mut FsState, fd: RawFd) -> i32 {
+fn exec_fsync(fs: &mut FsState, fd: RawFd, data_only: bool) -> i32 {
     let p = fs.io_error_probability;
     if fs.open_file(fd).is_some() && p > 0.0 && fs.rng.random_bool(p) {
         return -EIO;
     }
-    cqe_result(fs.sync(fd).map(|()| 0))
+    let synced = if data_only {
+        fs.sync_data(fd)
+    } else {
+        fs.sync(fd)
+    };
+    cqe_result(synced.map(|()| 0))
 }
 
 /// The CQE result for an op: the byte count on success, or the negative
@@ -309,8 +377,11 @@ fn cqe_result(result: io::Result<usize>) -> i32 {
     }
 }
 
-const EBADF: i32 = 9;
+pub(crate) const EBADF: i32 = 9;
 const EIO: i32 = 5;
+const EBUSY: i32 = 16;
+const ENXIO: i32 = 6;
+const EOVERFLOW: i32 = 75;
 const ECANCELED: i32 = 125;
 const ENOENT: i32 = 2;
 pub(crate) const EINVAL: i32 = 22;

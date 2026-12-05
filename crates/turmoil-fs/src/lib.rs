@@ -1196,7 +1196,10 @@ impl FsState {
         Ok(())
     }
 
-    pub(crate) fn sync_data(&mut self, fd: RawFd) -> io::Result<()> {
+    /// Makes the content of the file behind `fd` durable, as fdatasync() does.
+    /// Its attributes, such as the modification time, stay pending unless
+    /// they are needed to read the content back.
+    pub fn sync_data(&mut self, fd: RawFd) -> io::Result<()> {
         let ino = self.descriptor(fd)?.ino;
         self.tree.sync_data(ino);
         Ok(())

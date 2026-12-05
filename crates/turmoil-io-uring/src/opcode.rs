@@ -3,16 +3,20 @@
 //!
 //! Only four ops are exposed: [`Read`], [`Write`], [`Fsync`],
 //! [`AsyncCancel`] — the minimum set a typical io_uring consumer
-//! actually submits. Other opcodes have no builder here; consumers
+//! actually submits. The ops that work on a file take either a
+//! [`Fd`](crate::types::Fd) or a [`Fixed`](crate::types::Fixed) slot. Other opcodes have no builder here; consumers
 //! that need them must either teach this module or stop using the
 //! simulation.
 
+use std::os::fd::RawFd;
+
 use super::squeue::{Buffer, Entry, OpKind, Transfer};
-use super::types::Fd;
+use super::types::sealed::{Target, UseFixed};
+use super::types::FsyncFlags;
 
 /// Read at offset, mirroring [`io_uring::opcode::Read`].
 pub struct Read {
-    fd: Fd,
+    fd: Target,
     ptr: *mut u8,
     len: u32,
     offset: u64,
@@ -20,9 +24,9 @@ pub struct Read {
 
 impl Read {
     /// New read SQE for `fd`, target buffer at `ptr` of length `len`.
-    pub fn new(fd: Fd, ptr: *mut u8, len: u32) -> Self {
+    pub fn new(fd: impl UseFixed, ptr: *mut u8, len: u32) -> Self {
         Self {
-            fd,
+            fd: fd.into(),
             ptr,
             len,
             offset: 0,
@@ -42,13 +46,14 @@ impl Read {
     /// Finalize into an [`Entry`] ready to push onto the SQ.
     pub fn build(self) -> Entry {
         let buffer = Buffer::Read(self.ptr);
-        Transfer::entry(self.fd.0, self.offset, self.len, buffer)
+        let (fd, fixed) = target(self.fd);
+        Transfer::entry(fd, self.offset, self.len, buffer).fixed(fixed)
     }
 }
 
 /// Write at offset, mirroring [`io_uring::opcode::Write`].
 pub struct Write {
-    fd: Fd,
+    fd: Target,
     ptr: *const u8,
     len: u32,
     offset: u64,
@@ -56,9 +61,9 @@ pub struct Write {
 
 impl Write {
     /// New write SQE for `fd`, source buffer at `ptr` of length `len`.
-    pub fn new(fd: Fd, ptr: *const u8, len: u32) -> Self {
+    pub fn new(fd: impl UseFixed, ptr: *const u8, len: u32) -> Self {
         Self {
-            fd,
+            fd: fd.into(),
             ptr,
             len,
             offset: 0,
@@ -78,29 +83,49 @@ impl Write {
     /// Finalize into an [`Entry`] ready to push onto the SQ.
     pub fn build(self) -> Entry {
         let buffer = Buffer::Write(self.ptr);
-        Transfer::entry(self.fd.0, self.offset, self.len, buffer)
+        let (fd, fixed) = target(self.fd);
+        Transfer::entry(fd, self.offset, self.len, buffer).fixed(fixed)
     }
 }
 
 /// `fsync(2)` SQE, mirroring [`io_uring::opcode::Fsync`].
 pub struct Fsync {
-    fd: Fd,
+    fd: Target,
+    flags: FsyncFlags,
 }
 
 impl Fsync {
-    /// New fsync SQE for `fd`.
-    ///
-    /// `IORING_FSYNC_DATASYNC` (fdatasync semantics) is not modeled —
-    /// the simulation always performs a full sync. Add a `.flags()`
-    /// method that threads through to `exec_fsync` when a consumer
-    /// needs the distinction.
-    pub fn new(fd: Fd) -> Self {
-        Self { fd }
+    /// New fsync SQE for `fd`. Sync a whole file; a byte range is not
+    /// modeled.
+    pub fn new(fd: impl UseFixed) -> Self {
+        Self {
+            fd: fd.into(),
+            flags: FsyncFlags::empty(),
+        }
+    }
+
+    /// Set [`FsyncFlags::DATASYNC`] for `fdatasync(2)` semantics: the data
+    /// of the file becomes durable, but its attributes may stay pending.
+    pub fn flags(mut self, flags: FsyncFlags) -> Self {
+        self.flags = flags;
+        self
     }
 
     /// Finalize into an [`Entry`] ready to push onto the SQ.
     pub fn build(self) -> Entry {
-        Entry::new(OpKind::Fsync { fd: self.fd.0 })
+        let (fd, fixed) = target(self.fd);
+        let data_only = self.flags.contains(FsyncFlags::DATASYNC);
+        Entry::new(OpKind::Fsync { fd, data_only }).fixed(fixed)
+    }
+}
+
+/// The descriptor or slot number an opcode carries, and whether it is a slot.
+fn target(target: Target) -> (RawFd, bool) {
+    match target {
+        Target::Fd(fd) => (fd, false),
+        // A slot number past what a descriptor can hold has no file behind
+        // it, so it carries as an index that no table has.
+        Target::Fixed(slot) => (i32::try_from(slot).unwrap_or(-1), true),
     }
 }
 

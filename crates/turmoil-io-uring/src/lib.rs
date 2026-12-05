@@ -32,9 +32,15 @@
 //! - [`IoUring::new`], [`IoUring::builder`], submission/completion
 //!   queues (shared and exclusive variants).
 //! - Opcodes: [`opcode::Read`], [`opcode::Write`], [`opcode::Fsync`],
-//!   [`opcode::AsyncCancel`].
+//!   [`opcode::AsyncCancel`]. Each op that works on a file takes a
+//!   [`types::Fd`] or a [`types::Fixed`] slot of the registered files, and
+//!   [`opcode::Fsync`] takes [`types::FsyncFlags::DATASYNC`].
 //! - [`Submitter::submit`], [`Submitter::submit_and_wait`],
 //!   [`Submitter::submit_with_args`].
+//! - Fixed files: [`Submitter::register_files`],
+//!   [`Submitter::register_files_sparse`],
+//!   [`Submitter::register_files_update`] and
+//!   [`Submitter::unregister_files`].
 //! - [`AsyncFd`] mirroring [`tokio::io::unix::AsyncFd`] for the ring's
 //!   readiness fd, driven by simulated time.
 //!
@@ -42,7 +48,7 @@
 //!
 //! - `IORING_SETUP_SQPOLL`, `IORING_SETUP_IOPOLL`.
 //! - Linked SQEs (`IOSQE_IO_LINK`, `IOSQE_IO_HARDLINK`).
-//! - Fixed files / registered buffers / BufRing.
+//! - Registered buffers / BufRing.
 //! - Multi-shot ops.
 //! - Any opcode other than the four listed above.
 //!

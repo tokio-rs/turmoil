@@ -14,6 +14,85 @@ use std::time::Duration;
 #[derive(Copy, Clone, Eq, PartialEq, Debug)]
 pub struct Fd(pub RawFd);
 
+/// Index into the table of files registered with
+/// [`crate::Submitter::register_files`], mirroring
+/// [`io_uring::types::Fixed`](https://docs.rs/io-uring/0.7/io_uring/types/struct.Fixed.html).
+///
+/// An opcode built with a `Fixed` target names a registered slot instead of
+/// a descriptor. The slot is looked up when the ring accepts the entry, and
+/// an index with no file behind it completes with `-EBADF`.
+#[derive(Copy, Clone, Eq, PartialEq, Debug)]
+pub struct Fixed(pub u32);
+
+/// The two ways an opcode names the file it works on.
+pub(crate) mod sealed {
+    use super::{Fd, Fixed};
+    use std::os::fd::RawFd;
+
+    #[derive(Copy, Clone, Eq, PartialEq, Debug)]
+    pub enum Target {
+        Fd(RawFd),
+        Fixed(u32),
+    }
+
+    /// Implemented by [`Fd`] and [`Fixed`], as in the real crate. Opcodes
+    /// that work on a file take either.
+    pub trait UseFixed: Sized {
+        fn into(self) -> Target;
+    }
+
+    impl UseFixed for Fd {
+        fn into(self) -> Target {
+            Target::Fd(self.0)
+        }
+    }
+
+    impl UseFixed for Fixed {
+        fn into(self) -> Target {
+            Target::Fixed(self.0)
+        }
+    }
+}
+
+/// Options for [`crate::opcode::Fsync`], mirroring
+/// [`io_uring::types::FsyncFlags`](https://docs.rs/io-uring/0.7/io_uring/types/struct.FsyncFlags.html).
+#[derive(Copy, Clone, Default, Eq, PartialEq, Debug)]
+pub struct FsyncFlags(u32);
+
+impl FsyncFlags {
+    /// `IORING_FSYNC_DATASYNC`: sync the data of the file and only the
+    /// attributes needed to read it back, as `fdatasync(2)` does.
+    pub const DATASYNC: Self = Self(1 << 0);
+
+    /// No flags: a full `fsync(2)`.
+    pub const fn empty() -> Self {
+        Self(0)
+    }
+
+    /// The raw bits.
+    pub const fn bits(&self) -> u32 {
+        self.0
+    }
+
+    /// Whether every flag in `other` is set.
+    pub const fn contains(&self, other: Self) -> bool {
+        self.0 & other.0 == other.0
+    }
+}
+
+impl std::ops::BitOr for FsyncFlags {
+    type Output = Self;
+    fn bitor(self, rhs: Self) -> Self {
+        Self(self.0 | rhs.0)
+    }
+}
+
+impl std::ops::BitOrAssign for FsyncFlags {
+    fn bitor_assign(&mut self, rhs: Self) {
+        self.0 |= rhs.0;
+    }
+}
+
 /// Mirrors [`io_uring::types::Timespec`].
 #[derive(Copy, Clone, Default, Debug, PartialEq, Eq)]
 pub struct Timespec {

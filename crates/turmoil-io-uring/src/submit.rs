@@ -1,10 +1,11 @@
 //! Submitter handle mirroring [`io_uring::Submitter`](https://docs.rs/io-uring/0.7/io_uring/struct.Submitter.html).
 
 use super::host::RingId;
-use super::sim::{PendingApply, RingState, EINVAL};
+use super::sim::{PendingApply, RingState, EBADF, EINVAL};
 use super::squeue::OpKind;
 use super::types::SubmitArgs;
 use std::io;
+use std::os::fd::RawFd;
 use std::time::Duration;
 use turmoil_fs::FsState;
 
@@ -73,6 +74,66 @@ impl<'a> Submitter<'a> {
     }
 }
 
+impl Submitter<'_> {
+    /// Registers a table of files for use with [`crate::types::Fixed`].
+    ///
+    /// A descriptor of -1 leaves its slot empty, to fill in later with
+    /// [`Submitter::register_files_update`]. Fails with `EBUSY` when a table
+    /// is already registered, `EINVAL` for an empty list and `EBADF` for a
+    /// descriptor that is not open.
+    ///
+    /// # Divergence from real Linux
+    ///
+    /// The kernel keeps a reference to a registered file, so an op still
+    /// works after the descriptor is closed. The simulation looks the
+    /// descriptor up when the op completes, as it does for any other op, so
+    /// an op on a closed file completes with `-EBADF`.
+    pub fn register_files(&self, fds: &[RawFd]) -> io::Result<()> {
+        self.ring.with_fs(|fs, ring, _| {
+            let files = fds
+                .iter()
+                .map(|&fd| slot(fs, fd))
+                .collect::<io::Result<Vec<_>>>()?;
+            ring.register_files(files)
+        })?
+    }
+
+    /// Registers a table of `nr` empty slots.
+    pub fn register_files_sparse(&self, nr: u32) -> io::Result<()> {
+        self.ring
+            .with(|ring, _| ring.register_files(vec![None; nr as usize]))?
+    }
+
+    /// Replaces the files in the table from slot `offset` on, with -1 to
+    /// empty a slot. Returns how many slots were updated. Fails with `ENXIO`
+    /// when no table is registered and `EINVAL` when the update runs past
+    /// its end.
+    pub fn register_files_update(&self, offset: u32, fds: &[RawFd]) -> io::Result<usize> {
+        let files = fds
+            .iter()
+            .map(|&fd| (fd != -1).then_some(fd))
+            .collect::<Vec<_>>();
+        self.ring.with_fs(|fs, ring, _| {
+            ring.update_files(offset, &files, |fd| fs.open_file(fd).is_some())
+        })?
+    }
+
+    /// Drops the table of registered files. Fails with `ENXIO` when there
+    /// is none.
+    pub fn unregister_files(&self) -> io::Result<()> {
+        self.ring.with(|ring, _| ring.unregister_files())?
+    }
+}
+
+/// A slot of the table for the descriptor `fd`, empty for -1.
+fn slot(fs: &FsState, fd: RawFd) -> io::Result<Option<RawFd>> {
+    match fd {
+        -1 => Ok(None),
+        fd if fs.open_file(fd).is_some() => Ok(Some(fd)),
+        _ => Err(io::Error::from_raw_os_error(EBADF)),
+    }
+}
+
 /// Walk the ring's SQ; for each entry, sample latency and either
 /// schedule a future CQE or post an immediate `EINVAL` CQE for
 /// unsupported ops.
@@ -83,15 +144,29 @@ fn schedule_pending(fs: &mut FsState, ring: &mut RingState, now: Duration) -> us
             ring.post_immediate_error(entry.user_data, -EINVAL, now);
             continue;
         }
-        match entry.op {
+        let fixed = entry.uses_fixed_file();
+        let mut op = entry.op;
+        if let (true, Some(slot)) = (fixed, op.fd()) {
+            // The kernel looks the slot up when it takes the entry in.
+            let Some(fd) = ring.registered(slot) else {
+                ring.post_immediate_error(entry.user_data, -EBADF, now);
+                continue;
+            };
+            op.set_fd(fd);
+        }
+        match op {
             OpKind::Transfer(io) => {
                 let io = io.issue(fs);
                 let when = now + io.latency(fs);
                 ring.schedule(entry.user_data, when, PendingApply::Transfer(io));
             }
-            OpKind::Fsync { fd } => {
+            OpKind::Fsync { fd, data_only } => {
                 let latency = fs.calculate_latency(false);
-                ring.schedule(entry.user_data, now + latency, PendingApply::Fsync { fd });
+                ring.schedule(
+                    entry.user_data,
+                    now + latency,
+                    PendingApply::Fsync { fd, data_only },
+                );
             }
             OpKind::AsyncCancel { target_user_data } => {
                 ring.cancel(entry.user_data, target_user_data, now);

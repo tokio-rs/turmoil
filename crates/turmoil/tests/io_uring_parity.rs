@@ -85,7 +85,22 @@ fn opcode_builders() {
         let c = opcode::AsyncCancel::new(0);
         let _: squeue::Entry = c.build();
     }
-    let _ = (check_read, check_write, check_fsync, check_cancel);
+    // The ops that work on a file take a registered slot as well, and
+    // Fsync takes the flags that ask for fdatasync.
+    fn check_fixed() {
+        let mut buf = [0u8; 0];
+        let _: squeue::Entry = opcode::Read::new(types::Fixed(0), buf.as_mut_ptr(), 0).build();
+        let _: squeue::Entry = opcode::Write::new(types::Fixed(0), buf.as_ptr(), 0).build();
+        let f = opcode::Fsync::new(types::Fixed(0)).flags(types::FsyncFlags::DATASYNC);
+        let _: squeue::Entry = f.build();
+    }
+    let _ = (
+        check_read,
+        check_write,
+        check_fsync,
+        check_cancel,
+        check_fixed,
+    );
 }
 
 #[test]
@@ -111,4 +126,7 @@ fn cqueue_entry_accessors() {
 fn types_fd_wraps_rawfd() {
     // types::Fd is a tuple struct over RawFd in both crates.
     let _: types::Fd = types::Fd(0 as RawFd);
+    // types::Fixed is a tuple struct over the slot number.
+    let _: types::Fixed = types::Fixed(0u32);
+    debug::<types::Fixed>();
 }
