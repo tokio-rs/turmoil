@@ -16,6 +16,10 @@ pub(crate) struct Topology {
     /// Specific configuration overrides between specific hosts.
     links: IndexMap<Pair, Link>,
 
+    /// For each host, the indices in `links` of its links, in the order they
+    /// were registered. Links are never removed, so the indices stay valid.
+    host_links: IndexMap<IpAddr, Vec<usize>>,
+
     /// Network time, moved forward with [`Topology::tick_by`].
     now: Duration,
 }
@@ -174,6 +178,7 @@ impl Topology {
         Topology {
             config,
             links: IndexMap::new(),
+            host_links: IndexMap::new(),
             now: Duration::ZERO,
         }
     }
@@ -181,7 +186,10 @@ impl Topology {
     /// Register a link between two hosts
     pub(crate) fn register(&mut self, a: IpAddr, b: IpAddr) {
         let pair = Pair::new(a, b);
-        assert!(self.links.insert(pair, Link::new(self.now)).is_none());
+        let (index, prev) = self.links.insert_full(pair, Link::new(self.now));
+        assert!(prev.is_none());
+        self.host_links.entry(a).or_default().push(index);
+        self.host_links.entry(b).or_default().push(index);
     }
 
     pub(crate) fn set_max_message_latency(&mut self, value: Duration) {
@@ -256,11 +264,13 @@ impl Topology {
     /// Take the messages ready for delivery to host `dst`.
     pub(crate) fn take_deliverable(&mut self, dst: IpAddr) -> Vec<Packet> {
         let mut packets = Vec::new();
-        for (pair, link) in &mut self.links {
-            if pair.0 == dst || pair.1 == dst {
-                if let Some(queue) = link.deliverable.get_mut(&dst) {
-                    packets.extend(queue.drain(..));
-                }
+        let Some(indices) = self.host_links.get(&dst) else {
+            return packets;
+        };
+        for &index in indices {
+            let link = &mut self.links[index];
+            if let Some(queue) = link.deliverable.get_mut(&dst) {
+                packets.extend(queue.drain(..));
             }
         }
         packets
@@ -643,6 +653,58 @@ mod tests {
     use crate::config::Link;
 
     use super::*;
+
+    #[test]
+    fn indexed_delivery_preserves_link_registration_order() {
+        use rand::{rngs::SmallRng, SeedableRng};
+        use turmoil_net::UdpDatagram;
+
+        let [a, b, c, d, e, isolated] =
+            [1, 2, 3, 4, 5, 6].map(|n| IpAddr::V4(std::net::Ipv4Addr::new(10, 0, 0, n)));
+        let packet = |src, dst, byte| Packet {
+            src,
+            dst,
+            ttl: 64,
+            payload: Transport::Udp(UdpDatagram {
+                src_port: 1234,
+                dst_port: 5678,
+                payload: vec![byte].into(),
+            }),
+        };
+        let mut topo = Topology::new(Link {
+            latency: Some(Default::default()),
+            message_loss: Some(Default::default()),
+        });
+        let mut rng = SmallRng::seed_from_u64(42);
+        // Exercise both link endpoints and skip an unrelated link.
+        for (from, to) in [(c, b), (a, d), (b, a)] {
+            topo.register(from, to);
+        }
+        // Queue in a different order from link registration, with traffic
+        // for other destinations that must remain queued.
+        for (from, to, byte) in [(a, b, 1), (a, d, 9), (b, c, 8), (c, b, 2)] {
+            topo.enqueue_message(
+                &mut rng,
+                from,
+                to,
+                packet(from, to, byte),
+                Some(Duration::ZERO),
+            );
+        }
+        // Adding another host must preserve the existing delivery order.
+        topo.register(e, b);
+        topo.enqueue_message(&mut rng, e, b, packet(e, b, 3), Some(Duration::ZERO));
+
+        assert!(topo.take_deliverable(isolated).is_empty());
+        assert_eq!(
+            topo.take_deliverable(b),
+            vec![packet(c, b, 2), packet(a, b, 1), packet(e, b, 3)],
+        );
+        assert!(topo.take_deliverable(b).is_empty());
+        assert!(topo.take_deliverable(a).is_empty());
+        assert_eq!(topo.take_deliverable(c), vec![packet(b, c, 8)]);
+        assert_eq!(topo.take_deliverable(d), vec![packet(a, d, 9)]);
+    }
 
     #[test]
     #[should_panic(expected = "unable to find link between Pair(10.0.0.1, 192.168.0.1)")]
