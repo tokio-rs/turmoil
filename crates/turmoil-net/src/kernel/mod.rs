@@ -216,7 +216,16 @@ pub(crate) const EMSGSIZE: i32 = 90;
 
 /// Linux errno for an unknown network interface.
 const ENODEV: i32 = 19;
-const EADDRNOTAVAIL: i32 = 99;
+
+/// A leave fails with `EADDRNOTAVAIL`, whose number differs between
+/// platforms, so that error is built from its kind.
+fn no_multicast_interface(join: bool) -> Error {
+    if join {
+        Error::from_raw_os_error(ENODEV)
+    } else {
+        ErrorKind::AddrNotAvailable.into()
+    }
+}
 
 #[derive(Debug)]
 enum Outbound {
@@ -458,11 +467,9 @@ impl Kernel {
             | SocketOption::IpDropMembership { group, iface } => {
                 let join = matches!(opt, SocketOption::IpAddMembership { .. });
                 udp::validate_membership(self.lookup(fd)?, group.into())?;
-                let interface =
-                    self.resolve_multicast_v4(group.into(), iface)
-                        .ok_or_else(|| {
-                            Error::from_raw_os_error(if join { ENODEV } else { EADDRNOTAVAIL })
-                        })?;
+                let interface = self
+                    .resolve_multicast_v4(group.into(), iface)
+                    .ok_or_else(|| no_multicast_interface(join))?;
                 return udp::membership(self, fd, group.into(), interface, join);
             }
             SocketOption::Ipv6JoinGroup { group, iface }
@@ -483,9 +490,7 @@ impl Kernel {
                 } else {
                     self.interfaces.by_index(iface).map(|i| i.id)
                 }
-                .ok_or_else(|| {
-                    Error::from_raw_os_error(if join { ENODEV } else { EADDRNOTAVAIL })
-                })?;
+                .ok_or_else(|| no_multicast_interface(join))?;
                 return udp::membership(self, fd, group.into(), interface, join);
             }
             SocketOption::IpMulticastIf(addr) => {
