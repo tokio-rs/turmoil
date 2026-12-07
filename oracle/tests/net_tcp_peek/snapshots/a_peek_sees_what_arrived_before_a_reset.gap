@@ -1,0 +1,6 @@
+# reset-discards-received: Linux keeps the bytes that arrived before a reset, and a peek and a read get them ahead of the error; turmoil empties the receive buffer when the reset arrives, and has a peek and a read tell the reset ahead of whatever that buffer holds, so the first peek fails (crates/turmoil-net/src/kernel/tcp.rs:743 and :894)
+- peek: Ok(b"abc")
+- read: Ok(b"abc")
++ peek: Err(ConnectionReset)
++ read: Err(ConnectionReset)
+  peek once it is read: Err(ConnectionReset)

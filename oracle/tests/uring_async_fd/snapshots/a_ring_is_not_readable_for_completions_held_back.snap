@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases d4ec94d332f5b803
+room for completions: 2
+three submits of an entry that fails: [Ok(1), Ok(1), Ok(1)]
+a turn: [-EBADF, -EBADF]
+readable, with a completion held back: Pending
+a submit of nothing: Ok(0)
+readable then: Ready(Ok(()))
+the completion: [-EBADF]

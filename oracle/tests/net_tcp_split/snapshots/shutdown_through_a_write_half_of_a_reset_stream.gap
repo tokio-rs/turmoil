@@ -1,0 +1,7 @@
+# shutdown-reports-reset: real shutdown of a connection that was reset is no error (shutdown(2) says ENOTCONN, which tokio takes for done) and leaves the reset to the next read, where turmoil's shutdown fails with the reset (crates/turmoil-net/src/kernel/tcp.rs:987)
+- through the borrowed half: Ok(())
++ through the borrowed half: Err(ConnectionReset)
+  the borrowed read half then reads: Err(ConnectionReset)
+- through the owned half: Ok(())
++ through the owned half: Err(ConnectionReset)
+  the owned read half then reads: Err(ConnectionReset)

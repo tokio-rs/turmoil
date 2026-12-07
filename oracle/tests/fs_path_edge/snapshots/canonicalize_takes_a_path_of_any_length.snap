@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 41b090ad525c99c6
+metadata by dots: Err(InvalidFilename/ENAMETOOLONG)
+canonicalize by dots: Ok("<root>/dir/file")
+by slashes: Ok("<root>/dir/file")
+by there and back: Ok("<root>/dir/file")
+a way to nothing: Err(NotFound/ENOENT)
+a way through a file: Err(NotADirectory/ENOTDIR)

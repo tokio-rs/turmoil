@@ -1,0 +1,6 @@
+# ttl-range: std hands the TTL to Linux as a C int, so u32::MAX gets there as -1, which asks Linux for the default TTL of the system again, and it goes back to that; the shim refuses whatever does not fit a u8 with InvalidInput and keeps the TTL it had (crates/turmoil-net/src/shim/tokio/net/tcp/stream.rs:145)
+  set to 9: Ok(())
+- set to u32::MAX: Ok(())
+- ttl: Ok(64)
++ set to u32::MAX: Err(InvalidInput)
++ ttl: Ok(9)

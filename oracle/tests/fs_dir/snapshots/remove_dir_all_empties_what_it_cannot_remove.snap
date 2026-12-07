@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases d07757f2a3f02f3d
+a directory by its dot: Err(InvalidInput/EINVAL)
+a link to a directory, with a slash: Err(NotADirectory/ENOTDIR)
+a directory by the two dots of one in it: Ok(())
+what is left: ["by a link/ 755", "by its dot/ 755", "by two dots/ 755", "link -> by a link"]

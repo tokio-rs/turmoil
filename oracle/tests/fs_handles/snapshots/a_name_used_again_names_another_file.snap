@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 73a5286f49d72a79
+create_new: Ok(())
+one file: false
+write through the old handle: Ok(())
+flush: Ok(())
+the old file: Ok(b"old3456789")
+links of the old file: Ok(0)
+what is left: ["file 644 x1 b\"new\""]

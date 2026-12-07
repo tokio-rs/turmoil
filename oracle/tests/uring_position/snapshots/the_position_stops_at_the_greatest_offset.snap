@@ -1,0 +1,14 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases ef69bf8a1ad0c954
+seek to 1 before the greatest offset: Ok(9223372036854775806)
+write X at the position: 1
+position: Ok(9223372036854775807)
+length of the file: Ok(9223372036854775807)
+write Y at the position: -EINVAL
+read 1 at the position: (-EINVAL, b"")
+read nothing at the position: (0, b"")
+append Z: -EFBIG
+seek 1 back: Ok(9223372036854775806)
+read 1 from there: (1, b"X")
+position in the end: Ok(9223372036854775807)
+truncate to nothing: Ok(())

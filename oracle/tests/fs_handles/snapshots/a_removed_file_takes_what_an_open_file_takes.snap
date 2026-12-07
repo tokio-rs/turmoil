@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 73a5286f49d72a79
+set_len: Ok(())
+sync_all: Ok(())
+sync_data: Ok(())
+set_permissions: Ok(())
+try_clone: Ok(())
+mode, by the clone: Ok(100600)
+read through the clone: Ok(b"0123")

@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3de8afb934412e2a
+remove: Ok(())
+by its name: Err(NotFound/ENOENT)
+remove again: Err(NotFound/ENOENT)
+what is left: ["other 644 x1 b\"other\""]

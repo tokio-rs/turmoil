@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases c18880175a3742d5
+both ways open: Ok(WRITABLE)
+closed one way, at the end that closed it: Ok(WRITABLE)
+closed one way, at the other end: Ok(READABLE | WRITABLE | READ_CLOSED)
+closed both ways, at the one end: Ok(READABLE | WRITABLE | READ_CLOSED | WRITE_CLOSED)
+closed both ways, at the other end: Ok(READABLE | WRITABLE | READ_CLOSED | WRITE_CLOSED)

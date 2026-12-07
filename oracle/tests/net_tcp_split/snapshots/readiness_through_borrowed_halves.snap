@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases c18880175a3742d5
+the write half, to write: Ok(WRITABLE)
+writable: Ok(())
+the read half, to read or write: Ok(WRITABLE)
+readable, with nothing sent: Pending
+the write half, to read: Pending
+readable, once the peer wrote: Ok(())
+the read half, to read: Ok(READABLE)
+the write half, to read or write: Ok(READABLE | WRITABLE)

@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases b32071df00e70b2a
+a peek, with nothing sent: Pending
+a second peek: Pending
+a poll_peek by a third task: Pending
+the first is woken: true
+the second is woken: true
+the third is woken: true
+the first peek: Ready(Ok(b"hello"))
+the second peek: Ready(Ok(b"hello"))

@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases d6ccab4eae8776b5
+4 entries, 0 completions: Err(InvalidInput/EINVAL)
+4 entries, 2 completions: Err(InvalidInput/EINVAL)
+8 entries, 4 completions: Err(InvalidInput/EINVAL)
+8 entries, 5 completions: Ok((8, 8))
+4 entries, 65536 completions: Ok((4, 65536))
+4 entries, 65537 completions: Err(InvalidInput/EINVAL)

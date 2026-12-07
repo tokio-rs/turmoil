@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+the lines of no log: Err(NotFound/ENOENT)
+log two lines: Ok(())
+the length of the log: Ok(40)
+log two lines: Ok(())
+the length of the log: Ok(82)
+log two lines: Ok(())
+the length of the log: Ok(122)
+the lines: Ok(["the first run starts", "the first run ends", "the second run starts", "the second run ends", "the third run starts", "the third run ends"])

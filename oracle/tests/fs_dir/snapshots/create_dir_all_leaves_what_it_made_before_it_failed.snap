@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases d07757f2a3f02f3d
+a name too long at the end: Err(InvalidFilename/ENAMETOOLONG)
+the dot of a missing directory: Err(NotFound/ENOENT)
+what is left: ["a/ 755", "a/b/ 755", "c/ 755"]

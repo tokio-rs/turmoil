@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases d6ccab4eae8776b5
+push a nop: Ok(())
+submit, before the submissions sync: Ok(0)
+submit, after it: Ok(1)
+completions, before they sync: 0
+completions, after it: 1
+taken: [1]

@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+hard_link: Ok(())
+symlink_metadata of the new name: Ok("file 644 x2 of 5 bytes")
+both name one inode: true
+write by the new name: Ok(())
+read by the old one: Ok(b"changed")
+set_permissions by the old one: Ok(())
+what is left: ["file 600 x2 b\"changed\"", "twin 600 x2 b\"changed\""]

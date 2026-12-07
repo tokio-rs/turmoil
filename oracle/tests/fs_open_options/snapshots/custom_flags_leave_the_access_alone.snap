@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 83f96c75adc24740
+read with O_RDWR, to write: Err(Uncategorized/EBADF)
+read with O_WRONLY, to read: Ok(b"old")
+write with O_RDWR, to read: Err(Uncategorized/EBADF)
+the file: Ok(b"old")

@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 273ff98e6f800749
+eight writes, the last block first: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+eight reads: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+the reads got what was written: true
+the file: Ok(<8000 bytes, fnv 3795e3d12f2c1965>)

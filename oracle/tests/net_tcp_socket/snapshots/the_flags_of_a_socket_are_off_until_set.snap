@@ -1,0 +1,14 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a508653f7efd033c
+reuseaddr: Ok(false)
+set_reuseaddr: Ok(())
+reuseaddr, once set: Ok(true)
+reuseport: Ok(false)
+set_reuseport: Ok(())
+reuseport, once set: Ok(true)
+nodelay: Ok(false)
+set_nodelay: Ok(())
+nodelay, once set: Ok(true)
+keepalive: Ok(false)
+set_keepalive: Ok(())
+keepalive, once set: Ok(true)

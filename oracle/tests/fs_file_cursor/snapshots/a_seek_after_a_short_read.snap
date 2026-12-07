@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 414c98b24a1534b8
+read, four bytes at most: Ok(b"0123")
+seek by nothing: Ok(4)
+seek three on: Ok(7)
+read the three bytes left: Ok(b"789")
+seek two back: Ok(8)
+read on: Ok(b"89")

@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases d07757f2a3f02f3d
+a file: Err(AlreadyExists/EEXIST)
+the file, with a slash: Err(AlreadyExists/EEXIST)
+below a file: Err(NotADirectory/ENOTDIR)
+a link to a file: Err(AlreadyExists/EEXIST)
+below a link to a file: Err(NotADirectory/ENOTDIR)
+a link to nothing: Err(AlreadyExists/EEXIST)
+below a link to nothing: Err(AlreadyExists/EEXIST)
+what is left: ["file 644 x1 b\"kept\"", "link -> file", "stray -> nowhere"]

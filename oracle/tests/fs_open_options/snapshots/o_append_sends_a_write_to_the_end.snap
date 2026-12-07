@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 83f96c75adc24740
+write: Ok(())
+the file: Ok(b"oldW")
+seek to the start: Ok(0)
+write there: Ok(())
+the file then: Ok(b"oldWX")
+a handle that only reads: Ok(b"oldWX")

@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3de8afb934412e2a
+a link to a file: Ok(())
+a link to a directory: Ok(())
+a link to nothing: Ok(())
+what is left: ["dir/ 755", "dir/inner 644 x1 b\"inner\"", "file 644 x1 b\"hello\""]

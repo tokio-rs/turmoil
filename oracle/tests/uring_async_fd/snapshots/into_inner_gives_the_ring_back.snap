@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases d4ec94d332f5b803
+submit a write: Ok(1)
+readable: Ok(())
+entries of the ring: 4
+behind an AsyncFd again: Ok(())
+readable, to that one: Ready(Ok(()))
+the completion: [5]

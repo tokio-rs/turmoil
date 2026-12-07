@@ -1,0 +1,4 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases ad6b48eea00aabd0
+ipv4 to ipv6: Err(Uncategorized/EAFNOSUPPORT)
+ipv6 to ipv4: Err(NetworkUnreachable)

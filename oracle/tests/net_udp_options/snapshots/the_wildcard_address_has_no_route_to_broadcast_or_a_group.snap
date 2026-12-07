@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases e6fe2514cbb0ff96
+a broadcast, without the flag: Err(NetworkUnreachable)
+a broadcast, with it: Err(NetworkUnreachable)
+to a group: Err(NetworkUnreachable)

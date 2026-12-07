@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 9f46f3c88e7046ad
+set_max_buf_size(0) panics: true
+the buffer: 2097152
+write: Ok(())
+flush: Ok(())

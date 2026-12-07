@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases d6ccab4eae8776b5
+of a ring asked for 1: 2
+of a ring asked for 2: 4
+of a ring asked for 3: 8
+of a ring asked for 100: 256
+of a ring built for 64 completions: 64

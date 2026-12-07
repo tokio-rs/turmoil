@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3f41729e598ec0e1
+log a record: Ok(())
+the length of the log once acknowledged: Ok(11)
+log a record: Ok(())
+the length of the log once acknowledged: Ok(22)
+log a record: Ok(())
+the length of the log once acknowledged: Ok(33)
+the records, and where they end: Ok(([b"set a=1", b"set b=2", b"set a=3"], 33))

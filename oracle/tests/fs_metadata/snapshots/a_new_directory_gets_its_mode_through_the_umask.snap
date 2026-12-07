@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+create_dir: Ok(40755)
+create_dir_all, both that it made: (Ok(40755), Ok(40755))
+built with mode 700: Ok(40700)
+built with mode 777: Ok(40755)
+built with mode 7777: Ok(41755)
+built with mode 700, both that it made: (Ok(40700), Ok(40700))

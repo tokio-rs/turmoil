@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases c18880175a3742d5
+shutdown: Ok(())
+the peer reads: Ok(0)
+write after it: Err(BrokenPipe)
+flush: Ok(())
+write through the stream, reunited: Err(BrokenPipe)
+the peer writes: Ok(())
+the stream reads: Ok(b"reply")

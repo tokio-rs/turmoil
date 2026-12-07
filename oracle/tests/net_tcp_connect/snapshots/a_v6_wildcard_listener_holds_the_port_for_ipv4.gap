@@ -1,0 +1,8 @@
+# no-dual-stack: on Linux a listener on [::] listens for IPv4 too, so it and the listeners of IPv4 keep each other off a port; turmoil looks for a conflict among the bindings of one family alone and binds both (crates/turmoil-net/src/kernel/mod.rs:322)
+  ::1: Err(AddrInUse)
+- 0.0.0.0: Err(AddrInUse)
+- 127.0.0.1: Err(AddrInUse)
+- [::], beside a listener on 127.0.0.1: Err(AddrInUse)
++ 0.0.0.0: Ok(())
++ 127.0.0.1: Ok(())
++ [::], beside a listener on 127.0.0.1: Ok(())

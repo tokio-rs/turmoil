@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a9c98284338bf296
+write: Ok(11)
+the peer reads: Ok(b"hello world")
+write no slices: Ok(0)
+write after a shutdown: Err(BrokenPipe)

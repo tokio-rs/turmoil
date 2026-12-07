@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases ffc9e8a539296b65
+try_send_to: Ok(3)
+try_send_to: Ok(3)
+try_send_to: Ok(5)
+try_recv: Ok(b"one")
+try_recv: Ok(b"two")
+try_recv: Ok(b"three")
+try_recv: Err(WouldBlock)

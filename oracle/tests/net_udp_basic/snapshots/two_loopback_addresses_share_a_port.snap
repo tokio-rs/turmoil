@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases ad6b48eea00aabd0
+one: 127.0.0.1:<p1>
+two: 127.0.0.2:<p1>
+a sender: 127.0.0.1:<p2>
+one hears: Ok((b"to one", 127.0.0.1:<p2>))
+two hears: Ok((b"to two", 127.0.0.1:<p2>))
+one, again: Pending
+two, again: Pending

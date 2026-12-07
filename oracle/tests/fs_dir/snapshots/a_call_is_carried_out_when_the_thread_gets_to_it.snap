@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases d07757f2a3f02f3d
+to make one and to remove one, polled once: (Pending, Pending)
+the one to make is there: Ok(false)
+the one to remove is there: Ok(true)
+what is left: ["new/ 755", "new/sub/ 755"]

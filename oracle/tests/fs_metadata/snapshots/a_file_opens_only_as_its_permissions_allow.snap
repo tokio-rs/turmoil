@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+at 444, opened to write: Err(PermissionDenied/EACCES)
+at 444, created over: Err(PermissionDenied/EACCES)
+at 444, written: Err(PermissionDenied/EACCES)
+at 444, read: Ok(b"hello")
+at 200, opened to read: Err(PermissionDenied/EACCES)
+at 200, read: Err(PermissionDenied/EACCES)
+at 200, written: Ok(())
+what it holds in the end: Ok(b"other")
+at 000, removed: Ok(())

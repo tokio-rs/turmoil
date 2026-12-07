@@ -1,0 +1,4 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 82ad42b081c2de85
+the second has the number: true
+fsync: 0

@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases b9d3b33d36d68488
+write at 8: 2
+read sixteen at 1: 9
+the buffer: b"bc\x00\x00\x00\x00\x00XY......."
+the file: Ok(b"abc\x00\x00\x00\x00\x00XY")

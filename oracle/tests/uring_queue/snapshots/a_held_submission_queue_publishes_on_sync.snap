@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 55e8ac6f0e3d8c3d
+push: Ok(())
+submit, before a sync: Ok(0)
+submit, after it: Ok(1)
+entries queued, before another sync: 1
+entries queued, after it: 0
+what completed: [1]

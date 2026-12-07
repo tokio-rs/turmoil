@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a9c98284338bf296
+into room for eight: Ok(8)
+into no room: Ok(0)
+what was read: b"hello wo"
+after that: Pending

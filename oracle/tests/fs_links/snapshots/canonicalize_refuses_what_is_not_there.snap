@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+nothing: Err(NotFound/ENOENT)
+a link to nothing: Err(NotFound/ENOENT)
+two dots after nothing: Err(NotFound/ENOENT)
+a slash after a file: Err(NotADirectory/ENOTDIR)
+a dot after a file: Err(NotADirectory/ENOTDIR)
+two dots after a file: Err(NotADirectory/ENOTDIR)
+a slash after a link to a file: Err(NotADirectory/ENOTDIR)
+a name below a link to a file: Err(NotADirectory/ENOTDIR)

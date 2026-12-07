@@ -1,0 +1,3 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases e6fe2514cbb0ff96
+join on 2: Err(Uncategorized/ENODEV)

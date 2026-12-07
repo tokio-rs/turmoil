@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases d07757f2a3f02f3d
+chmod 2755: Ok(())
+create_dir in it: Ok(())
+with mode 700, two deep: Ok(())
+what is left: ["dir/ 2755", "dir/a/ 2755", "dir/b/ 2700", "dir/b/c/ 2700", "dir/file 644 x1 b\"\""]

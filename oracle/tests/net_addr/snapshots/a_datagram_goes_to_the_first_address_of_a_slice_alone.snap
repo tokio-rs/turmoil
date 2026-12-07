@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cf7c27cb47bebde6
+a slice is taken for an address: true
+the first of two gets: Ok(b"hello")
+the second gets: Err(WouldBlock)
+to one of IPv6 first: Err(Uncategorized/EAFNOSUPPORT)
+to none: Err(InvalidInput)

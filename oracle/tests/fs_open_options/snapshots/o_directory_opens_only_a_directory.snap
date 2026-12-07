@@ -1,0 +1,13 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 83f96c75adc24740
+dir: Ok(())
+to-dir: Ok(())
+file: Err(NotADirectory/ENOTDIR)
+to-file: Err(NotADirectory/ENOTDIR)
+to-none: Err(NotFound/ENOENT)
+missing: Err(NotFound/ENOENT)
+dir, not followed: Ok(())
+to-dir, not followed: Err(NotADirectory/ENOTDIR)
+to-file, not followed: Err(NotADirectory/ENOTDIR)
+dir, to write: Err(IsADirectory/EISDIR)
+file, to write: Err(NotADirectory/ENOTDIR)

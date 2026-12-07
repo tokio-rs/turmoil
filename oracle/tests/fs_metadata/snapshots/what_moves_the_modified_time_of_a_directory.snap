@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+moved by a new file: true
+by a new directory: true
+by a new link: true
+by a new hard link: true
+by a rename in it: true
+by a file removed: true
+by a directory removed: true
+by a file moved out of it: true
+the directory it moved to: true

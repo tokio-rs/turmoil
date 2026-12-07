@@ -1,0 +1,6 @@
+# transfer-runs-at-reap: the kernel moves the position when the read is done, so a seek after that holds; turmoil runs the read when its completion is reaped and moves the position past it only then, over the seek that was made in between (crates/turmoil-io-uring/src/cqueue.rs:113)
+  seek to 4: Ok(4)
+  seek to 0 after the read: Ok(0)
+  read 2 at the position: (2, b"45")
+- position with the read reaped: Ok(0)
++ position with the read reaped: Ok(6)

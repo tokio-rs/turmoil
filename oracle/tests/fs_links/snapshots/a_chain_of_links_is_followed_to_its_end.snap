@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+read_link: Ok("middle")
+canonicalize: Ok("<root>/file")
+metadata: Ok("file 644 x1 of 5 bytes")
+read: Ok(b"hello")
+remove the last link: Ok(())
+try_exists then: Ok(false)
+canonicalize then: Err(NotFound/ENOENT)
+symlink_metadata then: Ok("link 777 x1")

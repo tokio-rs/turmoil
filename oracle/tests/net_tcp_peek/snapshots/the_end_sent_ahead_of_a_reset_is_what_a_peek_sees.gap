@@ -1,0 +1,7 @@
+# reset-discards-unsent: Linux has sent the FIN of a shutdown by the time a close on unread bytes sends its reset, so the peer peeks the end of the stream; turmoil sends nothing before its next tick and removes a socket closed on unread bytes at once, FIN and all, so the peer sees only the reset (crates/turmoil-net/src/kernel/tcp.rs:556)
+- peek: Ok(b"")
+- peek again: Ok(b"")
+- a write after the reset: Err(BrokenPipe)
++ peek: Err(ConnectionReset)
++ peek again: Err(ConnectionReset)
++ a write after the reset: Err(ConnectionReset)

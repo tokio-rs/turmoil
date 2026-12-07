@@ -1,0 +1,5 @@
+# stream-bind-group-address: Linux binds a listener to a group address of IPv4, and calls one of IPv6 InvalidInput even where, like ff05::1, it needs no scope and a datagram socket may bind it; turmoil lets only a datagram socket bind a group address and says AddrNotAvailable for both (crates/turmoil-net/src/kernel/mod.rs:305)
+- 224.0.0.1: Ok(())
+- ff05::1: Err(InvalidInput)
++ 224.0.0.1: Err(AddrNotAvailable)
++ ff05::1: Err(AddrNotAvailable)

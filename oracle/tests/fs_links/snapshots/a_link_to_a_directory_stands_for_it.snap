@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+metadata: Ok("dir 755")
+symlink_metadata: Ok("link 777 x1")
+the names in it: Ok(["file"])
+read below it: Ok(b"hello")
+write below it: Ok(())
+create_dir below it: Ok(())
+rename below it: Ok(())
+remove_file below it: Ok(())
+what is left: ["dir/ 755", "dir/old 644 x1 b\"hello\"", "dir/sub/ 755", "link -> dir"]

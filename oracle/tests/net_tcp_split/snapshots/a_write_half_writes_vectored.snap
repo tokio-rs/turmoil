@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases c18880175a3742d5
+the borrowed half says it can: true
+the borrowed half writes: Ok(4)
+the peer reads: Ok(b"abcd")
+the owned half says it can: true
+the owned half writes: Ok(4)
+the peer of that reads: Ok(b"abcd")

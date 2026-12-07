@@ -1,0 +1,12 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 83f96c75adc24740
+new: Ok(())
+file: Err(AlreadyExists/EEXIST)
+dir: Err(AlreadyExists/EEXIST)
+to-file: Err(AlreadyExists/EEXIST)
+to-none: Err(AlreadyExists/EEXIST)
+file, with no create: Ok(())
+missing, with no create: Err(NotFound/ENOENT)
+other, with O_CREAT: Ok(())
+file, with O_CREAT: Err(AlreadyExists/EEXIST)
+what is left: ["dir/ 755", "dir/file 644 x1 b\"old\"", "file 644 x1 b\"old\"", "new 644 x1 b\"\"", "other 644 x1 b\"\"", "to-dir -> dir", "to-file -> file", "to-none -> none"]

@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a508653f7efd033c
+the others bind the port of the first: [Ok(()), Ok(())]
+the first, to a listener: Ok(())
+the second, to another: Ok(())
+the third, to the listener of the first: Err(AddrNotAvailable)

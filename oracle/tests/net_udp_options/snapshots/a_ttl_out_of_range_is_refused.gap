@@ -1,0 +1,7 @@
+# ttl-range: Linux takes a TTL of 1 to 255 and refuses 0 with EINVAL; turmoil takes whatever fits a u8, and stores the 0 (crates/turmoil-net/src/shim/tokio/net/udp.rs:300)
+  set to 7: Ok(())
+- set to 0: Err(InvalidInput)
++ set to 0: Ok(())
+  set to 256: Err(InvalidInput)
+- then: Ok(7)
++ then: Ok(0)

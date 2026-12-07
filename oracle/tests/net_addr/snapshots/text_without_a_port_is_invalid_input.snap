@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cf7c27cb47bebde6
+an address: Err(InvalidInput)
+an address of IPv6, in brackets: Err(InvalidInput)
+a name: Err(InvalidInput)
+nothing: Err(InvalidInput)

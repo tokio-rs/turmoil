@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 73a5286f49d72a79
+links: Ok(1)
+hard_link: Ok(())
+links with two names: Ok(2)
+rename over the first name: Ok(())
+links with one name: Ok(1)
+by the other name: Ok(b"0123456789")
+remove the other name: Ok(())
+links with no name: Ok(0)
+read: Ok(b"0123456789")

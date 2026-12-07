@@ -1,0 +1,13 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+symlink_metadata: Ok("link 777 x1")
+read_link: Ok("link")
+metadata: Err(FilesystemLoop/ELOOP)
+try_exists: Err(FilesystemLoop/ELOOP)
+canonicalize: Err(FilesystemLoop/ELOOP)
+open: Err(FilesystemLoop/ELOOP)
+write: Err(FilesystemLoop/ELOOP)
+symlink_metadata below it: Err(FilesystemLoop/ELOOP)
+metadata of a loop of two links: Err(FilesystemLoop/ELOOP)
+remove_file: Ok(())
+what is left: ["back -> there", "there -> back"]

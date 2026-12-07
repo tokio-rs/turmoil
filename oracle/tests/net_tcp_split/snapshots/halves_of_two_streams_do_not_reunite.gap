@@ -1,0 +1,8 @@
+# failed-reunite-shuts-down: tokio's reunite gives halves of two streams back in its error as they were; the shim's puts a copy of the write half in the error and drops the one it was given, and that drop shuts its stream down for writing (crates/turmoil-net/src/shim/tokio/net/tcp/split_owned.rs:168)
+  reunite, by the read half: Err("tried to reunite halves that are not from the same socket")
+  reunite, by the write half: Err("tried to reunite halves that are not from the same socket")
+- the write half then writes: Ok(())
+- and its peer reads: Ok(b"intact")
++ the write half then writes: Err(BrokenPipe)
++ and its peer reads: Ok(b"")
+  the read half then reads: Ok(b"so am I")

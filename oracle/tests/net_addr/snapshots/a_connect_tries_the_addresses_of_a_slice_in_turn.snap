@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cf7c27cb47bebde6
+a slice is taken for an address: true
+a stream, past one that refuses: Ok(127.0.0.1:<p1>)
+a stream, refused, then no route: Err(NetworkUnreachable)
+a stream, no route, then refused: Err(ConnectionRefused)
+a stream, with none: Err(InvalidInput)
+a UDP socket, past one of IPv6: Ok(127.0.0.1:<p1>)
+a UDP socket, with none: Err(InvalidInput)

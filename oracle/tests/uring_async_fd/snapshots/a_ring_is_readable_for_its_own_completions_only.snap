@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases d4ec94d332f5b803
+submit to one an entry that fails: Ok(1)
+one is readable: Ready(Ok(()))
+the other: Pending
+the completion of one: [-EBADF]
+completions of the other: 0

@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+by a link to a file: Ok(())
+the mode of the file: Ok(100600)
+the mode of the link: Ok(120777)
+by a link to nothing: Err(NotFound/ENOENT)
+the mode of that link: Ok(120777)

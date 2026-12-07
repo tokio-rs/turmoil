@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 9f46f3c88e7046ad
+seek to the end: Ok(10)
+read: Ok(0)
+read again: Ok(0)
+read_to_end: Ok(0)
+seek past the end: Ok(20)
+read there: Ok(0)
+read_to_end there: Ok(0)
+the length of the file: Ok(10)

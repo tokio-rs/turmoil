@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 41b090ad525c99c6
+read: Ok(b"hello")
+try_exists: Ok(true)
+the entries of its directory: Ok(["dir/file"])
+and with a dot first: Ok(["./dir/file"])
+canonicalize a dot: Ok("<root>")
+up by two dots and back down: Ok("<root>")

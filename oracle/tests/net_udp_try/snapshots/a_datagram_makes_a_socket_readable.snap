@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases ffc9e8a539296b65
+ready for either: Ok(READABLE | WRITABLE)
+ready to read: Ok(READABLE)
+ready to write: Ok(WRITABLE)
+readable: Ok(())
+poll_recv_ready: Ready(Ok(()))

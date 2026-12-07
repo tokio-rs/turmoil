@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+rename a link: Ok(())
+read_link by the new name: Ok("file")
+rename a file onto it: Ok(())
+a directory onto a link to one: Err(NotADirectory/ENOTDIR)
+that link onto a directory: Err(IsADirectory/EISDIR)
+that link with a slash after it: Err(NotADirectory/ENOTDIR)
+a directory onto it with a slash: Err(NotADirectory/ENOTDIR)
+what is left: ["dir/ 755", "empty/ 755", "file 644 x1 b\"hello\"", "moved 644 x1 b\"other\"", "to_dir -> dir"]

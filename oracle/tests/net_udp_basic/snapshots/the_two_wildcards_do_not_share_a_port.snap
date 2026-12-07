@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases ad6b48eea00aabd0
+the wildcard of ipv6: [::]:<p1>
+that of ipv4, on its port: Err(AddrInUse)
+the wildcard of ipv4: 0.0.0.0:<p2>
+that of ipv6, on its port: Err(AddrInUse)

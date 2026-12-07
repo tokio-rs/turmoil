@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+metadata of the handle: Ok("file 644 x1 of 5 bytes")
+read: Ok(b"hello")
+write: Ok(())
+flush: Ok(())
+the file: Ok(b"hello, world")
+create: Ok(())
+what is left: ["file 644 x1 b\"\"", "link -> file"]

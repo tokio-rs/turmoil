@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases f854dccdfc0578b1
+read what is missing: Err(NotFound/ENOENT)
+read_to_string of it: Err(NotFound/ENOENT)
+read in a missing directory: Err(NotFound/ENOENT)
+read below a file: Err(NotADirectory/ENOTDIR)
+read a file with a slash after it: Err(NotADirectory/ENOTDIR)
+read a directory: Err(IsADirectory/EISDIR)
+read_to_string of that: Err(IsADirectory/EISDIR)
+what is left: ["dir/ 755", "file 644 x1 b\"hello\""]

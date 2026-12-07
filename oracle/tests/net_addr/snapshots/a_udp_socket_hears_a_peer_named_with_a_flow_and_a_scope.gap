@@ -1,0 +1,7 @@
+# v6-flow-and-scope-kept: real ignores the flow label and the scope of a loopback address, and turmoil keeps the peer as given, so peer_addr tells them and datagrams from the bare address are dropped as not from the peer (crates/turmoil-net/src/kernel/mod.rs:553)
+  connect: Ok(())
+- the peer: Ok(([::1]:<p1>, 0, 0))
++ the peer: Ok(([::1%9]:<p1>, 7, 9))
+  the peer sends: Ok(5)
+- the socket receives: Ok(b"hello")
++ the socket receives: Err(WouldBlock)

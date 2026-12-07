@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 41b090ad525c99c6
+metadata: Ok("a directory")
+write: Ok(())
+read: Ok(b"hello")
+read_dir: Ok(["file"])
+canonicalize what is 3072 bytes down: Ok(3072)
+canonicalize what is 4608 bytes down: Err(InvalidFilename/ENAMETOOLONG)
+remove_dir_all: Ok(())
+metadata then: Err(NotFound/ENOENT)
+what is left: Ok(["l1", "l2", "l3", "l4", "l5", "l6"])

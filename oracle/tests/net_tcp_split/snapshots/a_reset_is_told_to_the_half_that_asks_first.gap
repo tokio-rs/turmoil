@@ -1,0 +1,7 @@
+# sticky-reset: Linux tells a reset once, to whichever half asks first, after which a write is a broken pipe and a read finds the end of the stream; turmoil keeps the error on the connection and fails every later call of either half with it (crates/turmoil-net/src/kernel/tcp.rs:732)
+  the read half, asking first: Err(ConnectionReset)
+- the write half, after it: Err(BrokenPipe)
++ the write half, after it: Err(ConnectionReset)
+  the write half, asking first: Err(ConnectionReset)
+- the read half, after it: Ok(0)
++ the read half, after it: Err(ConnectionReset)

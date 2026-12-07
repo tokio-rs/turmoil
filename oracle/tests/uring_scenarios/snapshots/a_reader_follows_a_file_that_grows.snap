@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 273ff98e6f800749
+a read after 0 more bytes: (0, b"")
+a read after 4 more bytes: (4, b"one\n")
+a read after 0 more bytes: (0, b"")
+a read after 10 more bytes: (10, b"two\nthree\n")

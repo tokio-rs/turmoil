@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases ffc9e8a539296b65
+the first waits: Pending
+the last waits: Pending
+the first is woken: true
+the last is woken: true
+the first: Ready(Ok(()))
+the last: Ready(Ok(()))

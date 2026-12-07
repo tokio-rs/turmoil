@@ -1,0 +1,12 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 73a5286f49d72a79
+set_permissions: Ok(())
+read: Ok(b"0123456789")
+mode once read: Ok(104755)
+write: Ok(())
+flush: Ok(())
+mode once written: Ok(100755)
+set_permissions again: Ok(())
+set_len to the length it has: Ok(())
+the length: Ok(12)
+mode then: Ok(100755)

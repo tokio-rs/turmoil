@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases a9c98284338bf296
+the sender: Ok(127.0.0.1:<p1>)
+try_peek: Err(WouldBlock)
+try_peek_from: Err(WouldBlock)
+try_peek_sender: Err(WouldBlock)
+send a datagram: Ok(5)
+try_peek: Ok(b"hello")
+try_peek_from: Ok((b"hello", 127.0.0.1:<p1>))
+try_peek_sender: Ok(127.0.0.1:<p1>)
+receive: Ok((b"hello", 127.0.0.1:<p1>))

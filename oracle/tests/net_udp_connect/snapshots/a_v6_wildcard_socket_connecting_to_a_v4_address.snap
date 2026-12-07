@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases bd481f8ef6fdfcf5
+the v4 socket: 127.0.0.1:<p1>
+the v6 socket: [::]:<p2>
+connect: Ok(())
+peer_addr: Ok([::ffff:127.0.0.1]:<p1>)
+local_addr: Ok([::ffff:127.0.0.1]:<p2>)
+send: Ok(5)
+the v4 socket, recv_from: Ready(Ok((b"hello", 127.0.0.1:<p2>)))

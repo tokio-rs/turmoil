@@ -1,0 +1,14 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cf7c27cb47bebde6
+SocketAddr: Ok(b"hello")
+SocketAddrV4: Ok(b"hello")
+SocketAddrV6: Ok(b"hello")
+(IpAddr, u16): Ok(b"hello")
+(Ipv4Addr, u16): Ok(b"hello")
+(Ipv6Addr, u16): Ok(b"hello")
+&str: Ok(b"hello")
+&str, of IPv6: Ok(b"hello")
+String: Ok(b"hello")
+(&str, u16): Ok(b"hello")
+(&str, u16), of IPv6: Ok(b"hello")
+(String, u16): Ok(b"hello")

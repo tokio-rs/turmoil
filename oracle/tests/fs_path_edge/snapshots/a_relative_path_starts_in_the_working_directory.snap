@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 41b090ad525c99c6
+write: Ok(())
+read by the whole path: Ok(b"hello")
+canonicalize: Ok("<root>/file")
+create_dir_all: Ok(())
+rename: Ok(())
+what is left: ["dir/ 755", "dir/sub/ 755", "dir/sub/moved 644 x1 b\"hello\""]

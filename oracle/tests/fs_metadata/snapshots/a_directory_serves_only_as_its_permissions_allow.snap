@@ -1,0 +1,13 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+at 555, a new file: Err(PermissionDenied/EACCES)
+at 555, a new directory: Err(PermissionDenied/EACCES)
+at 555, a file removed: Err(PermissionDenied/EACCES)
+at 555, a file renamed: Err(PermissionDenied/EACCES)
+at 555, a file written: Ok(())
+at 300, its names: Err(PermissionDenied/EACCES)
+at 300, a file read: Ok(b"other")
+at 600, its names: Ok(["kept", "removed", "renamed"])
+at 600, a file read: Err(PermissionDenied/EACCES)
+at 600, the length of a file: Err(PermissionDenied/EACCES)
+what is left: ["dir/ 755", "dir/kept 644 x1 b\"other\"", "dir/removed 644 x1 b\"hello\"", "dir/renamed 644 x1 b\"hello\""]

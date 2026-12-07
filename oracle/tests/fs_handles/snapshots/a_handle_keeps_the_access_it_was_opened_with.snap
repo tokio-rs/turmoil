@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 73a5286f49d72a79
+set_permissions: Ok(())
+mode, by the handle: Ok(100000)
+read: Ok(b"0123")
+write: Ok(())
+flush: Ok(())
+the file: Ok(b"0123XY6789")

@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+a file: ["file"]
+its length, mode and links: (5, 100644, 1)
+its length once the path is written: Ok(12)
+once the path names another file: Ok(12)
+the length by the path: Ok(7)
+a file opened by a link: Ok(["file"])
+a directory: Ok(["directory"])

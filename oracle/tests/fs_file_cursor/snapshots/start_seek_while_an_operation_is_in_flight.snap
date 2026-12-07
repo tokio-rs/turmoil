@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 414c98b24a1534b8
+write: Ok(())
+start_seek after the write: Err(Other)
+flush: Ok(())
+the cursor: Ok(2)
+start_seek after the flush: Ok(())
+start_seek after that seek: Err(Other)
+poll_complete: Ok(5)
+read two bytes: Ok(b"56")

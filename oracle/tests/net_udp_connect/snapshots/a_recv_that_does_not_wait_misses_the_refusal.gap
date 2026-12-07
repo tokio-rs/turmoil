@@ -1,0 +1,5 @@
+# udp-no-icmp: Linux answers a datagram to a closed port with an ICMP port unreachable, which try_recv leaves for the next send to report as ConnectionRefused; turmoil drops the datagram in silence, so there is no refusal to leave (crates/turmoil-net/src/kernel/udp.rs:235)
+  send: Ok(5)
+  try_recv: Err(WouldBlock)
+- try_send: Err(ConnectionRefused)
++ try_send: Ok(5)

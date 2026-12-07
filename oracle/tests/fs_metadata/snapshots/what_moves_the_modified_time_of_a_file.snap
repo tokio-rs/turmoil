@@ -1,0 +1,12 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+moved by a write: true
+by set_len to the length it has: true
+by set_len to less: true
+by set_len to more: true
+by an append: true
+by a write of nothing through a link: true
+the link, by that: false
+by a file created over an empty one: true
+created when it was: true
+modified after it was created: true

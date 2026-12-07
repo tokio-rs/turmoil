@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 069e42b919878251
+a write to a full connection: Pending
+woken with nobody reading: false
+the peer reads what the connection held: Ok(true)
+woken once the peer has read: true
+the write, polled again: Ready(Ok(()))
+what the peer reads then: Ok(b"more")

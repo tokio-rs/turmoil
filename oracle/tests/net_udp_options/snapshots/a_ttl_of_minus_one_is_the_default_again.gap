@@ -1,0 +1,7 @@
+# ttl-range: Linux reads u32::MAX as -1 and puts the default TTL back; turmoil refuses whatever does not fit a u8 (crates/turmoil-net/src/shim/tokio/net/udp.rs:300)
+  set to 7: Ok(())
+- set to u32::MAX: Ok(())
+- then: Ok(64)
++ set to u32::MAX: Err(InvalidInput)
++ then: Ok(7)
+  set to one less: Err(InvalidInput)

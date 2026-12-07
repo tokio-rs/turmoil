@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases e6fe2514cbb0ff96
+its ttl: Ok(64)
+its multicast ttl: Ok(1)
+its multicast loop: Ok(true)
+join a group: Ok(())
+leave it: Ok(())

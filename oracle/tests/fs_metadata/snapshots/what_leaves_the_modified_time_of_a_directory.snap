@@ -1,0 +1,13 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+moved by a write to a file in it: false
+by set_permissions on a file in it: false
+by a new file in a directory in it: false
+its names: Ok(["file", "sub"])
+by listing it: false
+by set_permissions on it: false
+a file created anew where one is: Err(AlreadyExists/EEXIST)
+by that: false
+a file renamed to itself: Ok(())
+by that again: false
+by a rename of it: false

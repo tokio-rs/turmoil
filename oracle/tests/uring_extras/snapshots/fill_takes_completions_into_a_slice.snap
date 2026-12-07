@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases d6ccab4eae8776b5
+into room for two: [1, 2]
+left in the queue: 1
+into no room: []
+into room for four: [3]
+with none left: []

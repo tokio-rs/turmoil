@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 83f96c75adc24740
+mode 666: Ok(100644)
+mode 600: Ok(100600)
+mode 777: Ok(100755)
+mode 0: Ok(100000)
+mode 4755: Ok(104755)
+mode 2755: Ok(102755)
+mode 1644: Ok(101644)
+mode 40700: Ok(100700)

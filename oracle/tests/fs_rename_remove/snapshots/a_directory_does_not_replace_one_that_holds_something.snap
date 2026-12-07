@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3de8afb934412e2a
+an empty directory: Err(DirectoryNotEmpty/ENOTEMPTY)
+one that holds a file: Err(DirectoryNotEmpty/ENOTEMPTY)
+what is left: ["empty/ 755", "from/ 755", "from/mine 644 x1 b\"mine\"", "to/ 755", "to/theirs 644 x1 b\"theirs\""]

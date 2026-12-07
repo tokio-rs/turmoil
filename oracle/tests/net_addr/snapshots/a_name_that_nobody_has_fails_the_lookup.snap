@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cf7c27cb47bebde6
+lookup_host: Err(Uncategorized)
+a listener: Err(Uncategorized)
+a stream: Err(Uncategorized)
+a UDP socket: Err(Uncategorized)
+the peer of a UDP socket: Err(Uncategorized)
+a datagram: Err(Uncategorized)

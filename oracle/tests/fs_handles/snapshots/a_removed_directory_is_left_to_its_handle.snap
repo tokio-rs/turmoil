@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 73a5286f49d72a79
+remove_dir: Ok(())
+is a directory: true
+links: 0
+sync_all: Ok(())
+read: Err(IsADirectory/EISDIR)
+a file in it: Err(NotFound/ENOENT)
+make the directory again: Ok(())
+one directory: false
+what is left: ["dir/ 755"]

@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+a link to file: Ok(())
+a link to ../file: Ok(())
+read by the one: Ok(b"inner")
+read by the other: Ok(b"outer")
+move the one up: Ok(())
+read_link there: Ok("file")
+read by it there: Ok(b"outer")

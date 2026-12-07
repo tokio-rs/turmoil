@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+create_new: Err(AlreadyExists/EEXIST)
+create_dir: Err(AlreadyExists/EEXIST)
+write: Ok(())
+the target: Ok(b"hello")
+write to a target below nothing: Err(NotFound/ENOENT)
+write to a target with a slash after it: Err(IsADirectory/EISDIR)
+what is left: ["far -> missing/target", "link -> target", "slashed -> other/", "target 644 x1 b\"hello\""]

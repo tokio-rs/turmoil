@@ -1,0 +1,7 @@
+# loopback-cast-route: with no interface named, Linux looks up the route to the group, and a loopback alone has none, so joining and leaving are both ENODEV; turmoil takes the loopback for the default multicast route (crates/turmoil-net/src/kernel/interface.rs:95)
+- leave, before joining: Err(Uncategorized/ENODEV)
+- join: Err(Uncategorized/ENODEV)
+- leave, joined on the loopback: Err(Uncategorized/ENODEV)
++ leave, before joining: Err(AddrNotAvailable)
++ join: Ok(())
++ leave, joined on the loopback: Ok(())

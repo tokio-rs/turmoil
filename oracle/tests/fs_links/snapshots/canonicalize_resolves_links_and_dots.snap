@@ -1,0 +1,11 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+a file: Ok("<root>/above/dir/file")
+a link: Ok("<root>/above/dir")
+below a link: Ok("<root>/above/dir/file")
+below a link with an absolute target: Ok("<root>/above/dir/file")
+a link that leads through a link: Ok("<root>/above/dir/file")
+dots and slashes to spare: Ok("<root>/above/dir/file")
+two dots after a link: Ok("<root>/above")
+a dot after a link: Ok("<root>/above/dir")
+a slash after a directory: Ok("<root>/above/dir")

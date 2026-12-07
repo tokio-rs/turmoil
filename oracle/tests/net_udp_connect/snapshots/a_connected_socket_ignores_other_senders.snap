@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases bd481f8ef6fdfcf5
+the peer: 127.0.0.1:<p1>
+another port: 127.0.0.1:<p2>
+another address: 127.0.0.2:<p1>
+another port sends: Ok(6)
+another address sends: Ok(10)
+recv: Pending
+the peer sends: Ok(8)
+recv again: Ready(Ok(b"the peer"))

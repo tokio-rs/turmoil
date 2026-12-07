@@ -1,0 +1,12 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+a new file: Ok(1)
+by either name, once it has two: (Ok(2), Ok(2))
+with a name in a directory: Ok(3)
+once the directory is removed: Ok(2)
+with a link that leads to it: Ok(2)
+the link itself: Ok(1)
+by either name, once the first is removed: (Err(NotFound/ENOENT), Ok(1))
+by a handle: Ok(1)
+by the handle, once another file replaced it: Ok(0)
+the file that replaced it: Ok(1)

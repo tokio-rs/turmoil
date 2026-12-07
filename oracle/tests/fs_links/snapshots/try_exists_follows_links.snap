@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+a link to a file: Ok(true)
+a link to a directory: Ok(true)
+a file below a link to a directory: Ok(true)
+a link to nothing: Ok(false)
+a name below a link to nothing: Ok(false)
+a name below a link to a file: Err(NotADirectory/ENOTDIR)
+a slash after a link to a file: Err(NotADirectory/ENOTDIR)

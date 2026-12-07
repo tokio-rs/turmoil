@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases bd481f8ef6fdfcf5
+connect: Ok(())
+peer_addr: Ok(127.0.0.1:<p1>)
+connect again: Ok(())
+peer_addr, then: Ok(127.0.0.1:<p2>)
+send: Ok(5)
+the second peer, recv: Ready(Ok(b"hello"))
+the first peer, recv: Pending

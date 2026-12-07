@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases f854dccdfc0578b1
+from what is missing: Err(NotFound/ENOENT)
+from what is missing onto a file: Err(NotFound/ENOENT)
+into a missing directory: Err(NotFound/ENOENT)
+below a file: Err(NotADirectory/ENOTDIR)
+what is left: ["from 644 x1 b\"hello\"", "to 644 x1 b\"what was there\""]

@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases d07757f2a3f02f3d
+remove_dir: Ok(())
+again: Err(NotFound/ENOENT)
+the directory it was in, empty now: Ok(())
+with a slash after the name: Ok(())
+what is left: ["kept/ 755"]

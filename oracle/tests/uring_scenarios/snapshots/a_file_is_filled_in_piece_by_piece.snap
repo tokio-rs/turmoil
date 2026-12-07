@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 273ff98e6f800749
+make the file sixteen bytes long: Ok(())
+the third piece and the first: [4, 4]
+read the file: 16
+what it holds: b"aaaa\x00\x00\x00\x00cccc\x00\x00\x00\x00...."
+the fourth piece and the second: [4, 4]
+read it again: 16
+what it holds then: b"aaaabbbbccccdddd...."
+the file: Ok(b"aaaabbbbccccdddd")

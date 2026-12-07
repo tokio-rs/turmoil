@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases d07757f2a3f02f3d
+mode 700, two below one that is there: Ok(())
+mode 777: Ok(())
+mode 570: Ok(())
+mode 1777: Ok(())
+mode 6755: Ok(())
+what is left: ["1777/ 1755", "570/ 550", "6755/ 755", "777/ 755", "there/ 755", "there/a/ 700", "there/a/b/ 700"]

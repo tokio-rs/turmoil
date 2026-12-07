@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 3de8afb934412e2a
+a rename, polled once: Pending
+the new name is there: Ok(false)
+what is left: ["to 644 x1 b\"hello\""]

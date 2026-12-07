@@ -1,0 +1,5 @@
+# ttl-range: Linux takes a TTL of 1 to 255, refuses 0 with EINVAL and keeps the TTL it had; the shim takes whatever fits a u8, the 0 too, and turmoil's kernel stores it unchecked (crates/turmoil-net/src/shim/tokio/net/tcp/stream.rs:145)
+- set to 0: Err(InvalidInput)
+- ttl: Ok(64)
++ set to 0: Ok(())
++ ttl: Ok(0)

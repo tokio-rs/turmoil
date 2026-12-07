@@ -1,0 +1,16 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 41b090ad525c99c6
+metadata: Err(NotFound/ENOENT)
+try_exists: Ok(false)
+open: Err(NotFound/ENOENT)
+create: Err(IsADirectory/EISDIR)
+create_new: Err(IsADirectory/EISDIR)
+write: Err(IsADirectory/EISDIR)
+copy to it: Err(IsADirectory/EISDIR)
+symlink at it: Err(NotFound/ENOENT)
+hard_link to it: Err(NotFound/ENOENT)
+rename a file to it: Err(NotADirectory/ENOTDIR)
+rename a directory to it: Ok(())
+create_dir: Ok(())
+create_dir_all: Ok(())
+what is left: ["a/ 755", "a/b/ 755", "file 644 x1 b\"hello\"", "made/ 755", "new/ 755"]

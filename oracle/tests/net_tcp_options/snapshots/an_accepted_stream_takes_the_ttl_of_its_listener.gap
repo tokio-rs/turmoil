@@ -1,0 +1,5 @@
+# listener-options-not-inherited: Linux makes an accepted socket as a copy of its listener, with the TTL that was set on it; turmoil makes it a new socket, with the default of 64 (crates/turmoil-net/src/kernel/tcp.rs:428)
+  set the listener to 33: Ok(())
+- the accepted stream: Ok(33)
++ the accepted stream: Ok(64)
+  the stream that connected: Ok(64)

@@ -1,0 +1,10 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 41b090ad525c99c6
+create_dir_all: Ok(())
+the last of them: Ok("a directory")
+one more: Err(NotFound/ENOENT)
+write there: Ok(())
+canonicalize, back up from there: Ok("<root>/d")
+remove_dir half way down: Err(DirectoryNotEmpty/ENOTEMPTY)
+remove_dir_all: Ok(())
+what is left: []

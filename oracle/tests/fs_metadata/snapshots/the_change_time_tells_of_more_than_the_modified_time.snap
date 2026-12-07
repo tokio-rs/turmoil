@@ -1,0 +1,12 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 090c1473b1ad5cdd
+modified, changed by set_permissions: (false, true)
+by the same permissions again: (false, true)
+by a hard link to it: (false, true)
+by the removal of a name: (false, true)
+by set_times with an access time: (false, true)
+by set_times with no time: (false, false)
+by sync_all: (false, false)
+by a read: (false, false)
+by a write: (true, true)
+by a rename: (false, true)

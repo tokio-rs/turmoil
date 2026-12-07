@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases ad6b48eea00aabd0
+send_to: Ok(4)
+send_to, again: Ok(4)
+the sender hears: Pending
+one bound there later hears: Pending

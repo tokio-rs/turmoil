@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases cdcc1107659192da
+symlink, polled once: Pending
+hard_link, polled once: Pending
+the symbolic link is there: Ok(false)
+the hard link is there: Ok(false)
+what is left: ["file 644 x2 b\"hello\"", "hard 644 x2 b\"hello\"", "soft -> file"]

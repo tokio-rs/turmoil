@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases d6ccab4eae8776b5
+of a file: -EINVAL
+with DATASYNC beside it: -EINVAL
+of a descriptor that is not open: -EINVAL
+of that, with DATASYNC alone: -EBADF

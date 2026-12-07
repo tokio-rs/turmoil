@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 41b090ad525c99c6
+after nothing: Err(NotFound/ENOENT)
+after a file: Err(NotADirectory/ENOTDIR)
+after directories: Ok(b"at the top")
+after a link: Ok(b"in a")
+canonicalize them after a link: Ok("<root>/a")
+far above the top: Ok("/")
+and back down: Ok("<root>")

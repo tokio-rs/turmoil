@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases bd481f8ef6fdfcf5
+one end, of itself: Ok(127.0.0.1:<p1>)
+one end, of its peer: Ok(127.0.0.1:<p2>)
+the other end, of itself: Ok(127.0.0.1:<p2>)
+the other end, of its peer: Ok(127.0.0.1:<p1>)
+the other end, of who sent: Ready(Ok((b"ping", 127.0.0.1:<p1>)))

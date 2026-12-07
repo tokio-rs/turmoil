@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases 82ad42b081c2de85
+write at the position: 5
+the position: Ok(5)
+fsync: 0
+the position after the fsync: Ok(5)
+the next write there: 7
+the file: Ok(b"hello, world")

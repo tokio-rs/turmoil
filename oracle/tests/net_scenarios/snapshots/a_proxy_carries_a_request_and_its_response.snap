@@ -1,0 +1,5 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases b09c8bcaa3f776fc
+the response: Ok(b"half past ten")
+the request: Ok(b"what time is it")
+the proxy copied: Ok((15, 13))

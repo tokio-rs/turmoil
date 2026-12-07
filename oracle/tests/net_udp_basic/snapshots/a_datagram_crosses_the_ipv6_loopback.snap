@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases ad6b48eea00aabd0
+the receiver: [::1]:<p1>
+the sender: [::1]:<p2>
+send_to: Ok(5)
+received: Ok((b"hello", [::1]:<p2>))

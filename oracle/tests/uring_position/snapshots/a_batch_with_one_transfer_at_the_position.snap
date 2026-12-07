@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1, io-uring 0.7.15
+# from cases ef69bf8a1ad0c954
+seek to 2: Ok(2)
+write AB at the position, YZ at 8, and read 2 at 5: [2, 2, 2]
+what was read: b"56"
+position: Ok(4)
+the file: Ok(b"01AB4567YZ")

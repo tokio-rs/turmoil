@@ -1,0 +1,8 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases c18880175a3742d5
+write: Ok(())
+the peer reads to the end: Ok(b"last words")
+the read half, with nothing sent: Pending
+the peer writes: Ok(())
+the read half reads: Ok(b"reply")
+the read half, with the peer gone: Ok(0)

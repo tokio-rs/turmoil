@@ -1,0 +1,5 @@
+# async-fd-registers-nothing: Tokio registers the descriptor of an AsyncFd with epoll, which takes a descriptor once, so a second AsyncFd of a ring fails with EEXIST while the first is alive; turmoil's only looks the ring up, and any number of them can be of one ring (crates/turmoil-io-uring/src/async_fd.rs:39)
+  an AsyncFd of the ring: Ok(())
+- a second, beside it: Err(AlreadyExists/EEXIST)
++ a second, beside it: Ok(())
+  another, with those dropped: Ok(())

@@ -1,0 +1,6 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases c18880175a3742d5
+a write through the stream of the read half: Ok(4)
+the peer reads: Ok(b"late")
+the peer reads on: Pending
+the peer reads, with the read half gone: Ok(0)

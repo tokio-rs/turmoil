@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases 9f46f3c88e7046ad
+write five mebibytes: Ok(())
+flush: Ok(())
+read to the end: Ok(5242880)
+what was read: <5242880 bytes, fnv 206dcffd25933d6d>
+is what was written: true

@@ -1,0 +1,9 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases d07757f2a3f02f3d
+a directory: Ok(())
+the same again: Err(AlreadyExists/EEXIST)
+below a missing one: Err(NotFound/ENOENT)
+recursive, the same again: Ok(())
+recursive, below a missing one: Ok(())
+no longer recursive: Err(NotFound/ENOENT)
+what is left: ["a/ 755", "b/ 755", "b/c/ 755"]

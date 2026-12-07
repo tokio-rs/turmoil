@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases f854dccdfc0578b1
+read: Err(NotFound/ENOENT)
+copy from it: Err(NotFound/ENOENT)
+write: Ok(())
+copy onto another: Ok(5)
+what is left: ["copied 644 x1 b\"hello\"", "first -> written", "second -> copied", "written 644 x1 b\"hello\""]

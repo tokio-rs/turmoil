@@ -1,0 +1,7 @@
+# recorded on Linux 6.12.115-140.210.amzn2023.aarch64, rustc 1.99.1, tokio 1.54.1
+# from cases f854dccdfc0578b1
+read: Err(PermissionDenied/EACCES)
+read_to_string: Err(PermissionDenied/EACCES)
+copy from it: Err(PermissionDenied/EACCES)
+write: Ok(())
+what is left: ["file 644 x1 b\"written\""]
