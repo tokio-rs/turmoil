@@ -19,6 +19,10 @@ pub(crate) struct Topology {
     /// Specific configuration overrides between specific hosts.
     links: IndexMap<Pair, Link>,
 
+    /// For each host, the indices in `links` of its links, in the order they
+    /// were registered. Links are never removed, so the indices stay valid.
+    host_links: IndexMap<IpAddr, Vec<usize>>,
+
     /// We don't use a Rt for async. Right now, we just use it to tick time
     /// forward in the same way we do it elsewhere. We'd like to represent
     /// network state with async in the future.
@@ -177,6 +181,7 @@ impl Topology {
         Topology {
             config,
             links: IndexMap::new(),
+            host_links: IndexMap::new(),
             rt: Rt::no_software(),
         }
     }
@@ -184,7 +189,10 @@ impl Topology {
     /// Register a link between two hosts
     pub(crate) fn register(&mut self, a: IpAddr, b: IpAddr) {
         let pair = Pair::new(a, b);
-        assert!(self.links.insert(pair, Link::new(self.rt.now())).is_none());
+        let (index, prev) = self.links.insert_full(pair, Link::new(self.rt.now()));
+        assert!(prev.is_none());
+        self.host_links.entry(a).or_default().push(index);
+        self.host_links.entry(b).or_default().push(index);
     }
 
     pub(crate) fn set_max_message_latency(&mut self, value: Duration) {
@@ -250,10 +258,12 @@ impl Topology {
 
     // Move messages from any network links to the `dst` host.
     pub(crate) fn deliver_messages(&mut self, rand: &mut dyn RngCore, dst: &mut Host) {
-        for (pair, link) in &mut self.links {
-            if pair.0 == dst.addr || pair.1 == dst.addr {
-                link.deliver_messages(&self.config, rand, dst);
-            }
+        let Some(indices) = self.host_links.get(&dst.addr) else {
+            return;
+        };
+        for &index in indices {
+            let link = &mut self.links[index];
+            link.deliver_messages(&self.config, rand, dst);
         }
     }
 
@@ -285,8 +295,9 @@ impl Topology {
 
     pub(crate) fn tick_by(&mut self, duration: Duration) {
         let _ = self.rt.tick(duration);
+        let now = self.rt.now();
         for link in self.links.values_mut() {
-            link.tick(self.rt.now());
+            link.tick(now);
         }
     }
 
@@ -446,12 +457,10 @@ impl Link {
         rand: &mut dyn RngCore,
         host: &mut Host,
     ) {
-        let deliverable = self
-            .deliverable
-            .entry(host.addr)
-            .or_default()
-            .drain(..)
-            .collect::<Vec<Envelope>>();
+        let Some(queue) = self.deliverable.get_mut(&host.addr) else {
+            return;
+        };
+        let deliverable = queue.drain(..).collect::<Vec<Envelope>>();
 
         for message in deliverable {
             let (src, dst) = (message.src, message.dst);
