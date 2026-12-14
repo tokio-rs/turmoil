@@ -628,6 +628,11 @@ pub(super) fn on_close(k: &mut Kernel, fd: Fd) -> bool {
             true
         }
         Action::Rst { local, remote } => {
+            // Writes and shutdown queue bytes/FIN until the next egress.
+            // Send what the peer's window permits before the reset, so a
+            // write followed by an immediate close does not lose its reply.
+            // An abortive close still discards anything beyond that window.
+            segment_one(k, fd);
             let (seq, ack) = {
                 let tcb = k.lookup(fd).unwrap().tcb.as_ref().unwrap();
                 (tcb.snd_nxt, tcb.rcv_nxt)
@@ -1549,6 +1554,54 @@ mod tests {
         segment.seq += 1;
         segment.flags.syn = false;
         (kernel, fd, reply)
+    }
+
+    #[test]
+    fn abortive_close_sends_only_what_fits_before_reset() {
+        for window in [0, 1, 5, 6] {
+            let (mut kernel, fd, mut reply) = connected(KernelConfig::default());
+            let Transport::Tcp(segment) = &mut reply.payload else {
+                unreachable!();
+            };
+            segment.window = window;
+            segment.payload = Bytes::from_static(b"unread");
+            kernel.deliver(reply);
+            let cx = &mut Context::from_waker(Waker::noop());
+            assert_eq!(assert_ready_ok!(kernel.poll_send(fd, cx, b"reply")), 5);
+            assert_ready_ok!(kernel.poll_shutdown_write(fd, cx));
+            let seq = kernel.lookup(fd).unwrap().tcb.as_ref().unwrap().snd_nxt;
+
+            kernel.close(fd);
+            assert!(kernel.lookup(fd).is_err(), "abortive close must not linger");
+            let mut packets = Vec::new();
+            kernel.egress(&mut packets);
+            let mut sent = Vec::new();
+            let mut next_seq = seq;
+            let mut saw_fin = false;
+            let mut saw_reset = false;
+            for packet in packets {
+                let Transport::Tcp(segment) = packet.payload else {
+                    panic!("expected TCP");
+                };
+                assert!(!saw_reset, "reset must follow queued data and FIN");
+                if segment.flags.rst {
+                    assert_eq!(segment.seq, next_seq);
+                    saw_reset = true;
+                } else if !segment.payload.is_empty() || segment.flags.fin {
+                    assert_eq!(segment.seq, next_seq);
+                    assert!(!saw_fin, "data must precede FIN");
+                    sent.extend_from_slice(&segment.payload);
+                    next_seq += segment.payload.len() as u32;
+                    if segment.flags.fin {
+                        saw_fin = true;
+                        next_seq += 1;
+                    }
+                }
+            }
+            assert_eq!(sent, b"reply"[..usize::from(window).min(5)]);
+            assert_eq!(saw_fin, window > 5);
+            assert!(saw_reset);
+        }
     }
 
     #[test]

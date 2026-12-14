@@ -20,6 +20,40 @@ fn builder() -> Builder {
     b
 }
 
+#[test_case::test_case(false; "reset after reply")]
+#[test_case::test_case(true; "fin before reset")]
+fn reply_before_close_with_unread_request_is_delivered(shutdown: bool) -> Result {
+    let mut sim = builder().build();
+    sim.host("server", move || async move {
+        let listener = TcpListener::bind("0.0.0.0:1738").await?;
+        let (mut stream, _) = listener.accept().await?;
+        // Leave most of the request unread so drop sends a reset.
+        stream.read_exact(&mut [0; 1]).await?;
+        stream.write_all(b"reply").await?;
+        if shutdown {
+            stream.shutdown().await?;
+        }
+        // Close before another network tick can transmit the response.
+        drop(stream);
+        std::future::pending().await
+    });
+    sim.client("client", async move {
+        let mut stream = TcpStream::connect("server:1738").await?;
+        stream.write_all(b"request").await?;
+        let mut response = [0; 5];
+        stream.read_exact(&mut response).await?;
+        assert_eq!(&response, b"reply");
+        let end = stream.read(&mut [0; 1]).await;
+        if shutdown {
+            assert_eq!(end?, 0);
+        } else {
+            assert_eq!(end.unwrap_err().kind(), ErrorKind::ConnectionReset);
+        }
+        Ok(())
+    });
+    sim.run()
+}
+
 #[test]
 fn loopback_bound_casts_do_not_create_self_links() -> Result {
     for extra_host in [false, true] {
