@@ -36,6 +36,22 @@ pub struct TcpStream {
     write_half: WriteHalf,
 }
 
+struct PendingConnect {
+    pair: SocketPair,
+    syn_ack: oneshot::Receiver<()>,
+    stream: Option<TcpStream>,
+}
+
+impl Drop for PendingConnect {
+    fn drop(&mut self) {
+        if self.stream.is_some() && self.syn_ack.try_recv().is_err() {
+            World::current_if_set(|world| {
+                world.current_host_mut().tcp.reset_stream(self.pair);
+            });
+        }
+    }
+}
+
 impl TcpStream {
     pub(crate) fn new(
         pair: SocketPair,
@@ -74,16 +90,14 @@ impl TcpStream {
         let (pair, rx, bidi) = World::current(|world| {
             let dst = addr.to_socket_addr(&world.dns)?;
 
-            let (pair, rx, bidi) = {
+            let pair = {
                 let host = world.current_host_mut();
                 let mut local_addr = SocketAddr::new(host.addr, host.assign_ephemeral_port());
                 if dst.ip().is_loopback() {
                     local_addr.set_ip(dst.ip());
                 }
 
-                let pair = SocketPair::new(local_addr, dst);
-                let (rx, bidi) = host.tcp.new_stream(pair);
-                (pair, rx, bidi)
+                SocketPair::new(local_addr, dst)
             };
 
             let syn = Protocol::Tcp(Segment::Syn(Syn { ack }));
@@ -93,16 +107,23 @@ impl TcpStream {
                 send_loopback(pair.local, pair.remote, syn);
             };
 
+            let (rx, bidi) = world.current_host_mut().tcp.new_stream(pair);
             Ok::<_, Error>((pair, rx, bidi))
         })?;
 
-        syn_ack.await.map_err(|_| {
+        let mut pending = PendingConnect {
+            pair,
+            syn_ack,
+            stream: Some(TcpStream::new(pair, rx, bidi)),
+        };
+
+        (&mut pending.syn_ack).await.map_err(|_| {
             io::Error::new(io::ErrorKind::ConnectionRefused, pair.remote.to_string())
         })?;
 
         tracing::trace!(target: TRACING_TARGET, src = ?pair.remote, dst = ?pair.local, protocol = %"TCP SYN-ACK", "Recv");
 
-        Ok(TcpStream::new(pair, rx, bidi))
+        Ok(pending.stream.take().expect("stream already taken"))
     }
 
     /// Read available data into the buffers in order without waiting.
